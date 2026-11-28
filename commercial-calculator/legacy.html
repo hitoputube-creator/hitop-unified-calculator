@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>하이탑 부동산 전용 계산기</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net">
+    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+    <style>
+        :root { --nv:#0A1F5C; --nv0:#061440; --nv2:#16357f; --gd:#C9A84C; --gd2:#e9cd7a; --ink:#0f172a; --mut:#64748b; --line:#e3e8f0; --soft:#f7f9fc; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html { background:#eef1f6; }
+        body { overflow-x:hidden; font-family:'Pretendard','Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:linear-gradient(180deg,#eef1f6 0%,#f5f7fa 40%,#eef1f6 100%); color:var(--ink); min-height:100vh; -webkit-font-smoothing:antialiased; }
+        .container { max-width:1160px; margin:0 auto; padding:0 20px 56px; }
+
+        /* ── HERO ── */
+        .hero { position:relative; overflow:hidden; width:100vw; margin-left:calc(50% - 50vw); padding:0 max(20px, calc(50vw - 560px)) 118px; color:#fff;
+            background:radial-gradient(900px 420px at 88% -10%, rgba(201,168,76,.30), transparent 60%), radial-gradient(700px 400px at -10% 120%, rgba(56,98,201,.35), transparent 60%), linear-gradient(135deg,#050f33 0%,#0A1F5C 52%,#13307a 100%); }
+        .hero::before { content:""; position:absolute; inset:0; background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px); background-size:48px 48px; -webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 75%); mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 75%); }
+        .hero::after { content:""; position:absolute; right:-80px; top:40px; width:520px; height:520px; border-radius:50%; border:1px solid rgba(233,205,122,.18); box-shadow:0 0 0 60px rgba(233,205,122,.04), 0 0 0 130px rgba(233,205,122,.025); }
+        .hero > * { position:relative; z-index:1; }
+        .hero-bar { display:flex; justify-content:space-between; align-items:center; padding:22px 0; border-bottom:1px solid rgba(255,255,255,.08); }
+        .hero-logo { display:inline-flex; padding:8px 14px; border-radius:12px; background:#fff; box-shadow:0 8px 20px -10px rgba(0,0,0,.5); }
+        .hero-logo img { height:30px; display:block; }
+        .hero-tel { display:inline-flex; align-items:center; gap:8px; color:#f3dd9a; text-decoration:none; font-weight:800; font-size:15px; padding:9px 16px; border-radius:999px; border:1px solid rgba(233,205,122,.35); background:rgba(233,205,122,.08); }
+        .hero-tel svg { width:15px; height:15px; }
+        .hero-body { padding:54px 0 0; max-width:720px; }
+        .hero-eyebrow { display:inline-flex; align-items:center; gap:10px; font-size:11.5px; font-weight:800; letter-spacing:.2em; color:var(--gd2); }
+        .hero-eyebrow::before { content:""; width:28px; height:1.5px; background:var(--gd2); }
+        .hero h1 { margin:18px 0 16px; font-size:clamp(32px,5vw,54px); line-height:1.15; font-weight:800; letter-spacing:-.045em; color:#fff; }
+        .hero h1 em { font-style:normal; background:linear-gradient(95deg,#fbe9b4 0%,#e9cd7a 40%,#C9A84C 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+        .subtitle { font-size:15.5px; line-height:1.7; color:#c3cde6; max-width:600px; }
+        .hero-chips { display:flex; flex-wrap:wrap; gap:8px; margin-top:26px; }
+        .hero-chips span { display:inline-flex; align-items:center; gap:7px; padding:8px 14px; border-radius:999px; font-size:12.5px; color:#dfe6f6; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); backdrop-filter:blur(8px); }
+        .hero-chips b { color:#fff; font-weight:800; }
+        .hero-chips small { color:#9fb0d6; font-size:11.5px; }
+        .hero-chips .live { width:7px; height:7px; border-radius:50%; background:#4ade80; box-shadow:0 0 0 0 rgba(74,222,128,.6); animation:live 2s infinite; }
+        @keyframes live { 0% { box-shadow:0 0 0 0 rgba(74,222,128,.55); } 70% { box-shadow:0 0 0 8px rgba(74,222,128,0); } 100% { box-shadow:0 0 0 0 rgba(74,222,128,0); } }
+        .hero-stats { position:absolute; right:max(20px, calc(50vw - 560px)); bottom:128px; display:grid; gap:10px; }
+        .hero-stats div { min-width:200px; padding:14px 18px; border-radius:16px; background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03)); border:1px solid rgba(255,255,255,.14); backdrop-filter:blur(10px); }
+        .hero-stats b { display:block; font-size:24px; font-weight:800; letter-spacing:-.03em; color:#fff; }
+        .hero-stats b small { font-size:13px; color:var(--gd2); margin-left:2px; }
+        .hero-stats span { font-size:12px; color:#a9b7d8; }
+
+        /* ── 폴더 탭 ── */
+        .tab-container { position:relative; margin-top:-86px; z-index:2; }
+        .tabs { display:flex; gap:8px; padding-left:18px; }
+        .tab { position:relative; top:1px; display:flex; align-items:center; gap:12px; padding:14px 22px 14px 16px; border:1px solid rgba(255,255,255,.14); border-bottom:none; border-radius:16px 16px 0 0; background:rgba(255,255,255,.08); color:#c9d3ea; font-family:inherit; cursor:pointer; text-align:left; backdrop-filter:blur(8px); transition:background .2s, color .2s; }
+        .tab:hover { background:rgba(255,255,255,.16); color:#fff; }
+        .tab-ic { flex:none; width:38px; height:38px; display:grid; place-items:center; border-radius:11px; background:rgba(255,255,255,.1); color:inherit; transition:inherit; }
+        .tab-ic svg { width:19px; height:19px; }
+        .tab-tx { display:flex; flex-direction:column; font-size:15px; font-weight:800; letter-spacing:-.02em; line-height:1.25; }
+        .tab-tx small { font-size:10.5px; font-weight:800; letter-spacing:.14em; color:var(--gd2); opacity:.9; }
+        .tab-tx em { font-style:normal; font-size:11.5px; font-weight:500; opacity:.75; }
+        .tab.active { background:#fff; color:var(--ink); border-color:#fff; box-shadow:0 -10px 24px -14px rgba(0,0,0,.35); }
+        .tab.active .tab-ic { background:linear-gradient(135deg,var(--nv),var(--nv2)); color:var(--gd2); box-shadow:0 8px 16px -8px rgba(10,31,92,.7); }
+        .tab.active .tab-tx small { color:#b08a2e; }
+        .tab.active .tab-tx em { color:var(--mut); opacity:1; }
+        .tab.active::after { content:""; position:absolute; left:0; right:0; bottom:-6px; height:8px; background:#fff; }
+
+        /* ── 본문 카드 ── */
+        .calculator { display:none; position:relative; background:#fff; border-radius:0 26px 26px 26px; padding:38px 40px 40px; box-shadow:0 1px 0 rgba(15,23,42,.04), 0 30px 60px -30px rgba(10,31,92,.35); grid-template-columns:minmax(0,1fr) minmax(0,1.04fr); column-gap:34px; align-items:start; }
+        .calculator.active { display:grid; animation:cin .35s ease; }
+        @keyframes cin { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+        .calculator > * { grid-column:1; }
+        .calculator h2 { font-size:24px; font-weight:800; letter-spacing:-.035em; color:var(--ink); display:flex; align-items:center; gap:10px; }
+        .calculator h2::before { content:""; width:5px; height:22px; border-radius:3px; background:linear-gradient(180deg,var(--gd2),var(--gd)); }
+        .calculator > p { color:var(--mut); font-size:13.5px; margin:6px 0 8px; line-height:1.6; }
+        #calc-0 > .result, #calc-0 > .empty-state, #calc-1 > .result, #calc-1 > .empty-state { grid-column:2; grid-row:1 / span 12; position:sticky; top:20px; }
+        #calc-0 > .loan-compare { grid-column:1 / -1; }
+        #calc-2 { display:none; } #calc-2.active { display:block; }
+        #calc-2 > .fold { max-width:none; }
+        #brokerageGenericSection, .housing-panel.active { display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1.04fr); column-gap:34px; align-items:start; }
+        #brokerageGenericSection[style*="none"] { display:none !important; }
+        #brokerageGenericSection > *, .housing-panel > * { grid-column:1; }
+        #brokerageGenericSection > .result, #brokerageGenericSection > .empty-state, .housing-panel > .result, .housing-panel > .empty-state { grid-column:2; grid-row:1 / span 6; position:sticky; top:20px; margin-top:34px; }
+
+        /* ── 폴더 카드 ── */
+        .fold { position:relative; margin-top:36px; padding:22px 20px 6px; background:var(--soft); border:1px solid var(--line); border-radius:0 16px 16px 16px; }
+        .fold-tab { position:absolute; top:-29px; left:-1px; height:29px; display:flex; align-items:center; gap:7px; padding:0 16px; background:var(--soft); border:1px solid var(--line); border-bottom:none; border-radius:11px 11px 0 0; font-size:12.5px; font-weight:800; color:var(--nv); letter-spacing:-.01em; }
+        .fold-tab::before { content:""; width:6px; height:6px; border-radius:2px; background:var(--gd); }
+        .fold-tab::after { content:""; position:absolute; left:0; right:0; bottom:-2px; height:3px; background:inherit; }
+        .fold-tab em { font-style:normal; font-weight:600; font-size:11px; color:#94a3b8; }
+        .fold-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); column-gap:14px; }
+        .fold-grid > .full { grid-column:1/-1; }
+
+        .input-group { margin-bottom:16px; }
+        .input-group label { display:block; margin-bottom:7px; color:#334155; font-size:12.5px; font-weight:700; }
+        .input-group input, .input-group select { width:100%; padding:12px 14px; background:#fff; border:1.5px solid #dfe5ee; border-radius:12px; font-family:inherit; font-size:16px; font-weight:700; color:var(--ink); transition:border-color .15s, box-shadow .15s; -webkit-appearance:none; appearance:none; }
+        .input-group input { text-align:right; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+        .input-group select { font-weight:700; font-size:15px; cursor:pointer; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%230A1F5C' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:38px; }
+        .input-group input:hover, .input-group select:hover { border-color:#c3ccda; }
+        .input-group input:focus, .input-group select:focus { outline:none; border-color:var(--nv); box-shadow:0 0 0 4px rgba(10,31,92,.08); }
+        .input-group input::placeholder { color:#b8c1cf; font-weight:500; font-size:13.5px; }
+        .input-group small { display:block; margin-top:6px; color:#94a3b8; font-size:11.5px; line-height:1.5; }
+        .amount-preview { display:none; margin-top:6px; text-align:right; font-size:12.5px; font-weight:800; color:#a9852e; }
+        .amount-preview.show { display:block; }
+        .input-warning { display:none; margin-top:8px; padding:9px 12px; border-radius:10px; background:#fff7ed; border:1px solid #fed7aa; color:#c2410c; font-size:12.5px; line-height:1.5; }
+        .input-warning.show { display:block; }
+
+        .button-group { display:flex; gap:10px; margin:22px 0 4px; }
+        button { font-family:inherit; }
+        .btn-primary, .btn-secondary { padding:15px 20px; border-radius:14px; font-size:15.5px; font-weight:800; cursor:pointer; transition:transform .15s, box-shadow .15s; }
+        .btn-primary { flex:1; border:none; color:#fff; background:linear-gradient(135deg,var(--nv0),var(--nv) 50%,var(--nv2)); box-shadow:0 14px 26px -14px rgba(10,31,92,.8), inset 0 1px 0 rgba(255,255,255,.12); }
+        .btn-primary:hover { transform:translateY(-1px); }
+        .btn-secondary { flex:0 0 110px; background:#fff; color:var(--mut); border:1.5px solid #dfe5ee; }
+        .btn-secondary:hover { color:var(--nv); border-color:var(--nv); }
+
+        /* ── 결과 패널 (프리미엄 다크) ── */
+        .empty-state { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:420px; padding:40px 30px; border-radius:22px; color:#c3cde6; background:radial-gradient(420px 220px at 100% 0%, rgba(201,168,76,.22), transparent 65%), linear-gradient(160deg,#071645 0%,#0A1F5C 55%,#15327a 100%); box-shadow:0 30px 60px -30px rgba(10,31,92,.7); }
+        .empty-state .es-ic { width:64px; height:64px; display:grid; place-items:center; border-radius:18px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.14); color:var(--gd2); margin-bottom:18px; }
+        .empty-state .es-ic svg { width:30px; height:30px; }
+        .empty-state b { font-size:20px; font-weight:800; color:#fff; letter-spacing:-.02em; }
+        .empty-state span { margin-top:6px; font-size:13.5px; }
+        .empty-state em { margin-top:18px; font-style:normal; font-size:11.5px; color:var(--gd2); padding:6px 12px; border-radius:999px; border:1px solid rgba(233,205,122,.3); }
+        .result.show + .empty-state { display:none; }
+        .result { display:none; padding:26px 26px 22px; border-radius:22px; color:#fff; background:radial-gradient(420px 220px at 100% 0%, rgba(201,168,76,.26), transparent 65%), linear-gradient(160deg,#071645 0%,#0A1F5C 55%,#15327a 100%); box-shadow:0 30px 60px -30px rgba(10,31,92,.7); }
+        .result.show { display:flex; flex-direction:column; animation:cin .4s ease; }
+        .result-item { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:11px 2px; border-bottom:1px solid rgba(255,255,255,.08); }
+        .result-label { color:#aebbdb; font-size:13.5px; }
+        .result-value { font-weight:800; font-size:15px; color:#fff; text-align:right; font-variant-numeric:tabular-nums; }
+        .result .highlight { order:-1; margin:0 0 12px; padding:6px 0 20px !important; border:none !important; border-bottom:1px dashed rgba(255,255,255,.2) !important; flex-direction:column; align-items:flex-start !important; gap:6px; background:none; }
+        .result .highlight .result-label { display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:800; letter-spacing:.04em; color:#d7def0; }
+        .result .highlight .result-label::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--gd); box-shadow:0 0 0 4px rgba(201,168,76,.2); }
+        .result .highlight .result-value { font-size:44px; line-height:1.1; letter-spacing:-.04em; text-align:left; background:linear-gradient(95deg,#fff 0%,#fff 55%,#f3dd9a 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+        .result .result-explanation#yieldInputSummary { order:-2; }
+        .notice { margin-top:14px; padding:14px 16px; border-radius:14px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); color:#a7b5d6; font-size:12px; line-height:1.75; }
+        .notice strong { color:#f3dd9a; }
+        .notice p { color:#a7b5d6; }
+        .notice p[style*="border-top"] { border-top-color:rgba(255,255,255,.1) !important; }
+        .notice small { color:#8f9ec4 !important; }
+        .tax-reference { margin-top:14px; display:grid; grid-template-columns:auto 1fr; gap:2px 12px; align-items:center; padding:14px 16px; border-radius:14px; background:rgba(201,168,76,.12); border:1px dashed rgba(233,205,122,.45); }
+        .tax-reference-label { font-size:13px; font-weight:800; color:#f3dd9a; }
+        .tax-reference-value { justify-self:end; font-size:17px; font-weight:800; color:#fff; }
+        .tax-reference-note { grid-column:1/-1; font-size:11.5px; color:#c9b37a; }
+        .result-explanation { margin:2px 0 12px; padding:13px 15px; border-radius:14px; background:rgba(255,255,255,.06); border-left:3px solid var(--gd); color:#dbe2f2; font-size:13px; line-height:1.75; }
+        .result-explanation:empty { display:none; }
+        .result-explanation strong { color:#f3dd9a; }
+        .result-explanation > strong:first-child { display:block; margin-bottom:4px; }
+
+        /* 대출 비교 */
+        .loan-compare { display:none; margin-top:30px; padding:26px; border-radius:22px; background:#fff; border:1px solid var(--line); }
+        .loan-compare.show { display:block; animation:cin .4s ease; }
+        .loan-compare-title { font-size:17px; font-weight:800; color:var(--ink); margin-bottom:16px; }
+        .loan-compare-cards { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+        .loan-compare-card { padding:18px; border-radius:16px; background:var(--soft); border:1px solid var(--line); }
+        .loan-compare-card:last-child { background:linear-gradient(160deg,#f3f6fd,#eaf0fb); border-color:#cfd9ee; }
+        .loan-compare-card-title { font-size:13px; font-weight:800; color:var(--nv); margin-bottom:8px; }
+        .loan-compare-row { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px solid #e6ebf2; font-size:13px; color:var(--mut); }
+        .loan-compare-row:last-child { border-bottom:none; }
+        .loan-compare-row span:last-child { font-weight:800; color:var(--ink); }
+        .loan-compare-row.highlight { margin-top:8px; padding:12px 14px !important; border-radius:12px; border:none; background:linear-gradient(135deg,var(--nv0),var(--nv2)); }
+        .loan-compare-row.highlight span { color:#c7d2ea; }
+        .loan-compare-row.highlight span:last-child { color:#fff; font-size:18px; }
+        .loan-compare-summary { margin-top:16px; font-size:13.5px; color:#334155; line-height:1.75; }
+        .loan-compare-summary strong { color:var(--nv); }
+        .loan-compare-analysis { margin-top:10px; padding:13px 15px; border-radius:12px; font-size:13px; line-height:1.7; background:var(--soft); color:#334155; }
+        .loan-compare-analysis.positive { background:#ecfdf3; color:#166534; border:1px solid #bbf7d0; }
+        .loan-compare-analysis.negative { background:#fef2f2; color:#991b1b; border:1px solid #fecaca; }
+
+        /* 표 (결과 안) */
+        .result table { width:100%; border-collapse:separate; border-spacing:0; margin-bottom:14px; border-radius:14px; overflow:hidden; border:1px solid rgba(255,255,255,.12); font-variant-numeric:tabular-nums; }
+        .result th, .result td { padding:12px 14px; text-align:right; font-size:13.5px; border-bottom:1px solid rgba(255,255,255,.08); color:#dbe2f2; }
+        .result th:first-child, .result td:first-child { text-align:left; color:#aebbdb; }
+        .result tr:last-child td { border-bottom:none; }
+        .result th { background:rgba(255,255,255,.06); color:#f3dd9a; font-size:12.5px; font-weight:800; }
+        .result td:last-child { color:#fff; font-weight:800; background:rgba(201,168,76,.1); }
+
+        /* 토글 */
+        .toggle-container { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 18px; margin-top:16px; border-radius:14px; background:linear-gradient(135deg,#f7f9fc,#eef2f9); border:1px solid var(--line); }
+        .toggle-container label strong { color:var(--ink); font-size:14px; }
+        .toggle-switch { position:relative; display:inline-block; width:52px; height:30px; flex:none; }
+        .toggle-switch input { opacity:0; width:0; height:0; }
+        .slider { position:absolute; inset:0; cursor:pointer; background:#cbd5e1; border-radius:30px; transition:.2s; }
+        .slider:before { content:""; position:absolute; width:24px; height:24px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; box-shadow:0 2px 4px rgba(0,0,0,.25); }
+        input:checked + .slider { background:linear-gradient(135deg,var(--nv),var(--nv2)); }
+        input:checked + .slider:before { transform:translateX(22px); }
+        .loan-section { display:none; } .loan-section.show { display:block; }
+
+        .sub-tabs { display:inline-flex; gap:4px; padding:4px; margin:24px 0 0; border-radius:13px; background:#eef1f6; }
+        .sub-tab { padding:10px 24px; border:none; border-radius:10px; background:transparent; color:var(--mut); font-size:14px; font-weight:700; cursor:pointer; }
+        .sub-tab.active { background:#fff; color:var(--nv); box-shadow:0 2px 8px rgba(15,23,42,.12); }
+        .housing-panel { display:none; }
+
+        /* ── 하단 CTA ── */
+        .footer-promo { position:relative; overflow:hidden; margin-top:34px; display:flex; justify-content:space-between; align-items:center; gap:24px; padding:40px 44px; border-radius:26px; color:#fff;
+            background:linear-gradient(100deg,rgba(5,15,51,.96) 0%,rgba(10,31,92,.88) 50%,rgba(10,31,92,.5) 100%), url('https://hitoprealty.com/images/%ED%95%98%EC%9D%B4%ED%83%91%EB%B6%80%EB%8F%99%EC%82%B0.jpg') center/cover no-repeat; box-shadow:0 30px 60px -30px rgba(10,31,92,.6); }
+        .footer-promo-eyebrow { font-size:11.5px; font-weight:800; letter-spacing:.2em; color:var(--gd2); margin-bottom:8px; }
+        .footer-promo-title { font-size:24px; font-weight:800; letter-spacing:-.03em; }
+        .footer-promo-desc { margin-top:6px; font-size:14px; color:#c3cde6; }
+        .footer-promo-phone { display:inline-flex; margin-top:16px; padding:12px 20px; border-radius:12px; font-size:16px; font-weight:800; color:var(--nv); text-decoration:none; background:linear-gradient(135deg,#f3dd9a,#C9A84C); box-shadow:0 12px 24px -12px rgba(201,168,76,.9); }
+        .footer-home-link { flex:none; padding:14px 22px; border-radius:12px; color:#fff; font-weight:800; font-size:14.5px; text-decoration:none; border:1.5px solid rgba(255,255,255,.4); background:rgba(255,255,255,.08); backdrop-filter:blur(4px); }
+        .footer-home-link:hover { background:rgba(255,255,255,.16); }
+        .footer-home-link:focus-visible { outline:3px solid var(--gd2); outline-offset:2px; }
+
+        @media (max-width:1100px) { .hero-stats { display:none; } }
+        @media (max-width:900px) {
+            .calculator.active, #brokerageGenericSection, .housing-panel.active { grid-template-columns:1fr; }
+            #calc-0 > .result, #calc-0 > .empty-state, #calc-1 > .result, #calc-1 > .empty-state, #brokerageGenericSection > .result, #brokerageGenericSection > .empty-state, .housing-panel > .result, .housing-panel > .empty-state { grid-column:1; grid-row:auto; position:static; margin-top:24px; }
+            .empty-state { min-height:0; padding:28px 20px; }
+        }
+        @media (max-width:640px) {
+            .container { padding:0 14px 40px; }
+            .hero { padding:0 14px 100px; }
+            .hero-body { padding-top:34px; }
+            .hero-logo img { height:24px; }
+            .hero-tel { font-size:13px; padding:7px 12px; }
+            .tab-container { margin-top:-98px; }
+            .tabs { padding-left:0; gap:4px; }
+            .tab { flex:1 1 0; flex-direction:column; align-items:center; gap:6px; padding:10px 6px 10px; text-align:center; }
+            .tab-ic { width:32px; height:32px; }
+            .tab-tx { font-size:13px; align-items:center; } .tab-tx em { display:none; }
+            .calculator { padding:26px 16px 24px; border-radius:0 0 22px 22px; }
+            .fold-grid { grid-template-columns:1fr; }
+            .loan-compare-cards { grid-template-columns:1fr; }
+            .result .highlight .result-value { font-size:36px; }
+            .footer-promo { flex-direction:column; align-items:flex-start; padding:30px 22px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header class="hero">
+        <div class="hero-bar">
+            <a class="hero-logo" href="https://hitoprealty.com" target="_blank" rel="noopener noreferrer"><img src="https://hitoprealty.com/images/hitoplogo.png" alt="하이탑부동산"></a>
+            <a class="hero-tel" href="tel:031-949-8969"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24 11.47 11.47 0 003.58.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11.47 11.47 0 00.57 3.58 1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>031-949-8969</a>
+        </div>
+        <div class="hero-body">
+            <span class="hero-eyebrow">HITOP REAL ESTATE · PROFESSIONAL CALCULATOR</span>
+            <h1>숫자로 먼저 확인하는<br><em>상가 투자의 기준</em></h1>
+            <p class="subtitle">23년 현장 경력의 하이탑부동산이 만든 전용 계산기 — 상가 수익률 · 임대료 인상 · 중개보수를 현행 법령 기준으로.</p>
+            <div class="hero-chips">
+                <span><i class="live"></i>기준금리 <b id="heroBase">3.25%</b><small id="heroBaseDate">2026.11.26 변경</small></span>
+                <span>주택 전환율 상한 <b id="heroHouse">5.25%</b></span>
+                <span>상가 전환율 상한 <b id="heroShop">12%</b></span>
+                <span>중개보수 <b>법정 상한요율</b></span>
+            </div>
+        </div>
+        <div class="hero-stats">
+            <div><b>23<small>년</small></b><span>파주·운정 현장 경력</span></div>
+            <div><b>3<small>종</small></b><span>전문 계산 도구</span></div>
+            <div><b>실시간</b><span>한국은행 기준금리 반영</span></div>
+        </div>
+    </header>
+
+    <div class="tab-container">
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab(0)"><i class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></i><span class="tab-tx"><small>01</small>상가 수익률<em>실투자 수익률</em></span></button>
+            <button class="tab" onclick="switchTab(1)"><i class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 4l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1z"/><path d="M12 17v-6M9.5 13.5L12 11l2.5 2.5"/></svg></i><span class="tab-tx"><small>02</small>임대료 인상<em>5% 상한 계산</em></span></button>
+            <button class="tab" onclick="switchTab(2)"><i class="tab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></i><span class="tab-tx"><small>03</small>중개수수료<em>법정 상한요율</em></span></button>
+        </div>
+
+        <!-- ===== 상가 수익률 계산기 ===== -->
+        <div class="calculator active" id="calc-0">
+            <h2>상가 수익률 계산기</h2>
+            <p>정확한 투자 분석으로 성공적인 상가 투자를 실현하세요</p>
+
+            <div class="toggle-container">
+                <label for="includeLoan"><strong>대출 포함</strong></label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="includeLoan" onchange="toggleLoan()">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="fold"><span class="fold-tab">매물 조건</span><div class="fold-grid">
+            <div class="input-group full">
+                <label for="price">매매가 (원)</label>
+                <input type="text" inputmode="numeric" id="price" placeholder="예: 300,000,000" oninput="fmtInput(this); showPreview(this, 'price-preview'); checkRentWarning(); checkDepositWarning()">
+                <div class="amount-preview" id="price-preview"></div>
+            </div>
+
+            <div class="input-group">
+                <label for="rent">월 임대료 (원)</label>
+                <input type="text" inputmode="numeric" id="rent" placeholder="예: 3,000,000 (월 300만원)" oninput="fmtInput(this); showPreview(this, 'rent-preview'); checkRentWarning()">
+                <div class="amount-preview" id="rent-preview"></div>
+                <div class="input-warning" id="rentWarning"></div>
+            </div>
+
+            <div class="input-group">
+                <label for="deposit">보증금 (원)</label>
+                <input type="text" inputmode="numeric" id="deposit" placeholder="예: 20,000,000 (2,000만원)" oninput="fmtInput(this); showPreview(this, 'deposit-preview'); checkDepositWarning()">
+                <div class="amount-preview" id="deposit-preview"></div>
+                <div class="input-warning" id="depositWarning"></div>
+            </div>
+            </div></div>
+
+            <div class="loan-section" id="loanSection"><div class="fold"><span class="fold-tab">대출 <em>선택</em></span><div class="fold-grid">
+                <div class="input-group">
+                    <label for="loanAmount">대출금액 (원)</label>
+                    <input type="text" inputmode="numeric" id="loanAmount" placeholder="예: 200,000,000" oninput="fmtInput(this); showPreview(this, 'loanAmount-preview')">
+                    <div class="amount-preview" id="loanAmount-preview"></div>
+                    <small>총 매매가 중 대출받는 금액</small>
+                </div>
+                <div class="input-group">
+                    <label for="loanRate">대출금리 (%)</label>
+                    <input type="text" inputmode="decimal" id="loanRate" placeholder="예: 4.5">
+                    <small>연 이자율</small>
+                </div>
+            </div></div></div>
+
+            <div class="button-group">
+                <button class="btn-primary" onclick="calculateYield()">계산하기</button>
+                <button class="btn-secondary" onclick="resetYield()">초기화</button>
+            </div>
+
+            <div class="result" id="yieldResult">
+                <div class="result-explanation" id="yieldInputSummary"></div>
+                <div class="result-item">
+                    <span class="result-label">매매가</span>
+                    <span class="result-value" id="salePriceDisplay">0원</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">연간 임대수익</span>
+                    <span class="result-value" id="annualRent">0원</span>
+                </div>
+                <div class="result-item" id="loanInterestRow" style="display:none;">
+                    <span class="result-label">연간 대출이자</span>
+                    <span class="result-value" id="annualLoanInterest">0원</span>
+                </div>
+                <div class="result-item">
+                    <span class="result-label">실투자금 (보증금 제외)</span>
+                    <span class="result-value" id="actualInvestment">0원</span>
+                </div>
+                <div class="result-item highlight">
+                    <span class="result-label">실질 수익률</span>
+                    <span class="result-value" id="yieldRate">0%</span>
+                </div>
+                <div class="result-explanation" id="yieldExplanation"></div>
+                <div class="notice">
+                    <strong>💡 수익률 계산 방법</strong>
+                    <p style="margin:8px 0 5px 0;">
+                        <strong>대출 미포함:</strong> 실투자금 = 매매가 - 보증금<br>
+                        수익률 = (연간 임대료 ÷ 실투자금) × 100
+                    </p>
+                    <p style="margin:5px 0;">
+                        <strong>대출 포함:</strong> 실투자금 = 매매가 - 대출금 - 보증금<br>
+                        수익률 = ((연간 임대료 - 연간 이자) ÷ 실투자금) × 100
+                    </p>
+                    <p style="margin:10px 0 0 0; padding-top:10px; border-top:1px solid #ddd;">
+                        ※ 취득세는 참고용이며 수익률 계산에 포함되지 않습니다.<br>
+                        ※ 실제 순수익률은 관리비, 재산세, 공실률 등을 추가로 고려해야 합니다.
+                    </p>
+                </div>
+                <div class="tax-reference" id="taxReference">
+                    <span class="tax-reference-label">예상 취득세</span>
+                    <span class="tax-reference-value" id="taxDisplay">0원</span>
+                    <span class="tax-reference-note">취득세는 수익률 계산에 포함되지 않습니다.</span>
+                </div>
+            </div>
+<div class="empty-state"><div class="es-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18.5h2M12 18.5h4"/></svg></div><b>실질 수익률</b><span>매매가와 월 임대료를 넣어주세요</span><em>입력하면 결과가 바로 계산됩니다</em></div>
+
+            <!-- 대출 있음 선택 시에만 표시되는 대출 비교 분석 -->
+            <div class="loan-compare" id="loanCompare">
+                <h3 class="loan-compare-title">📊 대출 비교 분석</h3>
+                <div class="loan-compare-cards">
+                    <div class="loan-compare-card">
+                        <div class="loan-compare-card-title">대출 없음</div>
+                        <div class="loan-compare-row"><span>실투자금</span><span id="cmpNoLoanInvestment">0원</span></div>
+                        <div class="loan-compare-row"><span>연 임대수익</span><span id="cmpNoLoanRent">0원</span></div>
+                        <div class="loan-compare-row"><span>연 대출이자</span><span id="cmpNoLoanInterest">0원</span></div>
+                        <div class="loan-compare-row"><span>연 순수익</span><span id="cmpNoLoanNetIncome">0원</span></div>
+                        <div class="loan-compare-row highlight"><span>연 수익률</span><span id="cmpNoLoanYield">0%</span></div>
+                    </div>
+                    <div class="loan-compare-card">
+                        <div class="loan-compare-card-title">대출 있음</div>
+                        <div class="loan-compare-row"><span>실투자금</span><span id="cmpLoanInvestment">0원</span></div>
+                        <div class="loan-compare-row"><span>연 임대수익</span><span id="cmpLoanRent">0원</span></div>
+                        <div class="loan-compare-row"><span>연 대출이자</span><span id="cmpLoanInterest">0원</span></div>
+                        <div class="loan-compare-row"><span>연 순수익</span><span id="cmpLoanNetIncome">0원</span></div>
+                        <div class="loan-compare-row highlight"><span>연 수익률</span><span id="cmpLoanYield">0%</span></div>
+                    </div>
+                </div>
+                <div class="loan-compare-summary" id="loanCompareSummary"></div>
+                <div class="loan-compare-analysis" id="loanCompareAnalysis"></div>
+            </div>
+        </div>
+
+        <!-- ===== 임대료 인상 계산기 ===== -->
+        <div class="calculator" id="calc-1">
+            <h2>임대료 인상 계산기</h2>
+            <p>임대차 갱신 시 인상률(기본 5%)을 적용한 변경 후 임대료를 계산합니다</p>
+
+            <div class="fold"><span class="fold-tab">현재 계약 · 변경 조건</span><div class="fold-grid">
+            <div class="input-group">
+                <label for="currentDeposit">변경 전 보증금 (원)</label>
+                <input type="text" inputmode="numeric" id="currentDeposit" placeholder="변경 전 계약 중인 보증금" oninput="fmtInput(this); showPreview(this, 'currentDeposit-preview'); syncNewDeposit()">
+                <div class="amount-preview" id="currentDeposit-preview"></div>
+            </div>
+
+            <div class="input-group">
+                <label for="newDeposit">변경 후 보증금 (원)</label>
+                <input type="text" inputmode="numeric" id="newDeposit" placeholder="변경 전 보증금과 자동으로 동일하게 입력됩니다" oninput="fmtInput(this); showPreview(this, 'newDeposit-preview'); onNewDepositInput()">
+                <div class="amount-preview" id="newDeposit-preview"></div>
+            </div>
+
+            <div class="input-group">
+                <label for="currentRent">변경 전 월 임대료 (원)</label>
+                <input type="text" inputmode="numeric" id="currentRent" placeholder="변경 전 계약 중인 월세 (없으면 0)" oninput="fmtInput(this); showPreview(this, 'currentRent-preview')">
+                <div class="amount-preview" id="currentRent-preview"></div>
+            </div>
+            </div></div>
+
+            <div class="fold"><span class="fold-tab">적용 요율</span><div class="fold-grid">
+            <div class="input-group">
+                <label for="increaseRate">임대료 인상률 (%)</label>
+                <input type="text" inputmode="decimal" id="increaseRate" value="5">
+                <small>주택임대차보호법 상한: 최대 5%까지 입력 가능</small>
+            </div>
+
+            <div class="input-group">
+                <label for="monthlyConvRate">월차임 전환 시 산정률 (%)</label>
+                <input type="text" inputmode="decimal" id="monthlyConvRate" value="5.25">
+                <small>렌트홈 기준 전환율 (한국은행 기준금리 + 2%p, 최대 10%) · 자동 반영</small>
+            </div>
+
+            <div class="input-group">
+                <label for="baseRate">한국은행 기준금리 (%)</label>
+                <input type="text" inputmode="decimal" id="baseRate" value="3.25">
+                <small id="baseRateNote">한국은행 기준금리 (자동으로 불러옵니다)</small>
+            </div>
+            </div></div>
+
+            <div class="button-group">
+                <button class="btn-primary" onclick="calculateRentIncrease()">계산하기</button>
+                <button class="btn-secondary" onclick="resetRentIncrease()">초기화</button>
+            </div>
+
+            <div class="result" id="rentResult">
+                <table>
+                    <tr>
+                        <th>항목</th>
+                        <th>변경 전</th>
+                        <th>변경 후</th>
+                    </tr>
+                    <tr>
+                        <td>임대보증금(원)</td>
+                        <td id="beforeDeposit">0</td>
+                        <td id="afterDeposit">0</td>
+                    </tr>
+                    <tr>
+                        <td>월 임대료(원)</td>
+                        <td id="beforeRent">0</td>
+                        <td id="afterRent">0</td>
+                    </tr>
+                    <tr>
+                        <td>연 임대료(원)</td>
+                        <td id="beforeAnnualRent">0</td>
+                        <td id="afterAnnualRent">0</td>
+                    </tr>
+                </table>
+                <div class="result-explanation" id="rentExplanation"></div>
+                <div class="notice">
+                    주택임대차보호법 제7조의2에 따라 임대료 증액은 5%를 초과할 수 없습니다.<br>
+                    임대료 인상률은 임대보증금과 월 임대료를 환산한 금액을 기준으로 계산합니다.
+                </div>
+            </div>
+<div class="empty-state"><div class="es-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18.5h2M12 18.5h4"/></svg></div><b>인상 후 임대료</b><span>현재 보증금과 월 임대료를 넣어주세요</span><em>입력하면 결과가 바로 계산됩니다</em></div>
+        </div>
+
+        <!-- ===== 중개수수료 계산기 ===== -->
+        <div class="calculator" id="calc-2">
+            <h2>중개수수료 계산기</h2>
+            <p>부동산 거래 유형별 중개보수 상한요율을 계산합니다 (경기도 부동산 중개보수 요율표 기준)</p>
+
+            <div class="fold"><span class="fold-tab">거래 조건</span><div class="">
+            <div class="input-group">
+                <label for="brokeragePropertyType">거래 대상</label>
+                <select id="brokeragePropertyType" onchange="updateBrokerageUI()">
+                    <option value="">선택하세요</option>
+                    <option value="house">주택</option>
+                    <option value="officetel">오피스텔</option>
+                    <option value="land">토지·상가 등</option>
+                </select>
+                <small id="brokerageInfo">유형별 상한요율이 다릅니다</small>
+            </div>
+
+            <div class="input-group" id="officetelConditionGroup" style="display:none;">
+                <div class="toggle-container" style="margin-bottom:0;">
+                    <label for="officetelCondition"><strong>주거용 오피스텔 요건 충족</strong></label>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="officetelCondition" onchange="updateBrokerageUI()">
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <small>전용면적 85㎡ 이하 + 전용입식 부엌 + 전용수세식 화장실·목욕시설을 모두 갖춘 경우에만 체크하세요. 미충족 시 토지·상가 등 기준(0.9% 이내)이 적용됩니다.</small>
+            </div>
+
+            <div class="input-group">
+                <label for="transactionType">거래 내용</label>
+                <select id="transactionType" onchange="updateBrokerageUI()">
+                    <option value="sale">매매·교환</option>
+                    <option value="rent">임대차</option>
+                </select>
+                <small>매매·교환/임대차에 따라 요율이 다릅니다</small>
+            </div>
+            </div></div>
+
+            <!-- 주택 + 임대차: 기존 주택·아파트 임대(전세·월세) 계산 로직 재사용 -->
+            <div id="housingRentalEmbed" style="display:none;">
+                <div class="sub-tabs">
+                    <button class="sub-tab active" id="subtab-jeonse" onclick="switchHousingType('jeonse')">전세</button>
+                    <button class="sub-tab" id="subtab-wolse" onclick="switchHousingType('wolse')">월세</button>
+                </div>
+
+                <!-- 전세 -->
+                <div class="housing-panel active" id="housing-jeonse">
+                    <div class="fold"><span class="fold-tab">전세 금액</span>
+<div class="input-group">
+                        <label for="jeonseDeposit">전세보증금 (원)</label>
+                        <input type="text" inputmode="numeric" id="jeonseDeposit" placeholder="예: 300,000,000" oninput="fmtInput(this); showPreview(this, 'jeonseDeposit-preview')">
+                        <div class="amount-preview" id="jeonseDeposit-preview"></div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                        <button class="btn-primary" onclick="calculateJeonseFee()">계산하기</button>
+                        <button class="btn-secondary" onclick="resetJeonse()">초기화</button>
+                    </div>
+
+                    <div class="result" id="jeonseResult">
+                        <div class="result-item">
+                            <span class="result-label">거래금액</span>
+                            <span class="result-value" id="jeonseAmount">0원</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">적용 상한요율</span>
+                            <span class="result-value" id="jeonseRate">0%</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">법정 한도액</span>
+                            <span class="result-value" id="jeonseCap">한도 없음</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">중개보수 상한액</span>
+                            <span class="result-value" id="jeonseFee">0원</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">부가가치세 10%</span>
+                            <span class="result-value" id="jeonseVat">0원</span>
+                        </div>
+                        <div class="result-item highlight">
+                            <span class="result-label">부가세 포함 최종 금액</span>
+                            <span class="result-value" id="jeonseFeeTotal">0원</span>
+                        </div>
+                        <div class="result-explanation" id="jeonseExplanation"></div>
+                        <div class="notice">
+                            <strong>💡 부가세 안내</strong>
+                            부가가치세 10%를 포함한 예상 최종 금액입니다. 중개보수는 상한액 이내에서 당사자 간 협의를 통해 조정 가능합니다.<br>
+                            <small style="color:#8892ab;">일반과세자 기준이며 실제 부가가치세 적용 여부는 중개사무소의 과세유형에 따라 확인이 필요합니다.</small>
+                        </div>
+                    </div>
+<div class="empty-state"><div class="es-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18.5h2M12 18.5h4"/></svg></div><b>전세 중개보수</b><span>전세보증금을 넣어주세요</span><em>입력하면 결과가 바로 계산됩니다</em></div>
+                </div>
+
+                <!-- 월세 -->
+                <div class="housing-panel" id="housing-wolse">
+                    <div class="fold"><span class="fold-tab">월세 금액</span>
+<div class="input-group">
+                        <label for="wolseDeposit">보증금 (원)</label>
+                        <input type="text" inputmode="numeric" id="wolseDeposit" placeholder="예: 50,000,000" oninput="fmtInput(this); showPreview(this, 'wolseDeposit-preview')">
+                        <div class="amount-preview" id="wolseDeposit-preview"></div>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="wolseRent">월세 (원)</label>
+                        <input type="text" inputmode="numeric" id="wolseRent" placeholder="예: 1,000,000" oninput="fmtInput(this); showPreview(this, 'wolseRent-preview')">
+                        <div class="amount-preview" id="wolseRent-preview"></div>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                        <button class="btn-primary" onclick="calculateWolseFee()">계산하기</button>
+                        <button class="btn-secondary" onclick="resetWolse()">초기화</button>
+                    </div>
+
+                    <div class="result" id="wolseResult">
+                        <div class="result-item">
+                            <span class="result-label">환산 거래금액</span>
+                            <span class="result-value" id="wolseAmount">0원</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">적용된 환산 방식</span>
+                            <span class="result-value" id="wolseMethod">-</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">적용 상한요율</span>
+                            <span class="result-value" id="wolseRate">0%</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">법정 한도액</span>
+                            <span class="result-value" id="wolseCap">한도 없음</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">중개보수 상한액</span>
+                            <span class="result-value" id="wolseFee">0원</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">부가가치세 10%</span>
+                            <span class="result-value" id="wolseVat">0원</span>
+                        </div>
+                        <div class="result-item highlight">
+                            <span class="result-label">부가세 포함 최종 금액</span>
+                            <span class="result-value" id="wolseFeeTotal">0원</span>
+                        </div>
+                        <div class="result-explanation" id="wolseExplanation"></div>
+                        <div class="notice">
+                            <strong>💡 부가세 안내</strong>
+                            부가가치세 10%를 포함한 예상 최종 금액입니다. 중개보수는 상한액 이내에서 당사자 간 협의를 통해 조정 가능합니다.<br>
+                            <small style="color:#8892ab;">일반과세자 기준이며 실제 부가가치세 적용 여부는 중개사무소의 과세유형에 따라 확인이 필요합니다.</small>
+                        </div>
+                    </div>
+<div class="empty-state"><div class="es-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18.5h2M12 18.5h4"/></svg></div><b>월세 중개보수</b><span>보증금과 월세를 넣어주세요</span><em>입력하면 결과가 바로 계산됩니다</em></div>
+                </div>
+            </div>
+
+            <!-- 주택+매매·교환, 오피스텔, 토지·상가 등: 기존 일반 계산기 -->
+            <div id="brokerageGenericSection">
+                <div class="fold"><span class="fold-tab">거래 금액</span>
+<div class="input-group" id="saleAmountGroup">
+                    <label for="transactionAmount">거래금액 (원)</label>
+                    <input type="text" inputmode="numeric" id="transactionAmount" placeholder="매매가 입력" oninput="fmtInput(this); showPreview(this, 'transactionAmount-preview')">
+                    <div class="amount-preview" id="transactionAmount-preview"></div>
+                </div>
+
+                <div class="input-group" id="rentDepositGroup" style="display:none;">
+                    <label for="rentDeposit">보증금 (원)</label>
+                    <input type="text" inputmode="numeric" id="rentDeposit" placeholder="임대차 보증금" oninput="fmtInput(this); showPreview(this, 'rentDeposit-preview')">
+                    <div class="amount-preview" id="rentDeposit-preview"></div>
+                </div>
+
+                <div class="input-group" id="monthlyRentGroup" style="display:none;">
+                    <label for="monthlyRent">월세 (원)</label>
+                    <input type="text" inputmode="numeric" id="monthlyRent" placeholder="월세" oninput="fmtInput(this); showPreview(this, 'monthlyRent-preview')">
+                    <div class="amount-preview" id="monthlyRent-preview"></div>
+                    <small>월세 × 100으로 환산하여 계산됩니다</small>
+                </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn-primary" onclick="calculateBrokerage()">계산하기</button>
+                    <button class="btn-secondary" onclick="resetBrokerage()">초기화</button>
+                </div>
+
+                <div class="result" id="brokerageResult">
+                    <div class="result-item">
+                        <span class="result-label">환산 거래금액</span>
+                        <span class="result-value" id="convertedAmount">0원</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">적용 상한요율</span>
+                        <span class="result-value" id="appliedRate">0%</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">법정 한도액</span>
+                        <span class="result-value" id="brokerageCap">한도 없음</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">중개보수 상한액</span>
+                        <span class="result-value" id="brokerageFee">0원</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">부가가치세 10%</span>
+                        <span class="result-value" id="brokerageVat">0원</span>
+                    </div>
+                    <div class="result-item highlight">
+                        <span class="result-label">부가세 포함 최종 금액</span>
+                        <span class="result-value" id="brokerageFeeTotal">0원</span>
+                    </div>
+                    <div class="result-explanation" id="brokerageExplanation"></div>
+                    <div class="notice">
+                        <strong>💡 중개수수료 계산 방법 (경기도 부동산 중개보수 요율표)</strong>
+                        <p style="margin:8px 0 5px 0;">
+                            <strong>매매·교환:</strong> 거래금액 × 요율<br>
+                            <strong>임대차:</strong> (보증금 + 월세 × 100) × 요율<br>
+                            <small style="color:#666;">※ 월세는 100배 환산 후 보증금에 합산</small>
+                        </p>
+                        <p style="margin:8px 0 5px 0;">
+                            <strong>부가세(VAT):</strong> 개업공인중개사는 부가가치세법에 따라 중개보수에 10% VAT를 별도 수령할 수 있습니다. 부가세 포함 최종 금액 = 중개보수 상한액 + 부가가치세<br>
+                            <small style="color:#8892ab;">일반과세자 기준이며 실제 부가가치세 적용 여부는 중개사무소의 과세유형에 따라 확인이 필요합니다.</small>
+                        </p>
+                        <p style="margin:10px 0 0 0; padding-top:10px; border-top:1px solid #ddd;">
+                            <strong>주택 매매·교환 상한요율:</strong><br>
+                            • 5천만원 미만: 0.6%(한도 25만원) &nbsp;• 5천만~2억 미만: 0.5%(한도 80만원)<br>
+                            • 2억~9억 미만: 0.4% &nbsp;• 9억~12억 미만: 0.5%<br>
+                            • 12억~15억 미만: 0.6% &nbsp;• 15억 이상: 0.7%
+                        </p>
+                        <p style="margin:10px 0 0 0; padding-top:10px; border-top:1px solid #ddd;">
+                            <strong>오피스텔:</strong> 전용 85㎡ 이하 + 전용입식 부엌 + 전용수세식 화장실·목욕시설 요건 충족 시 매매·교환 0.5% / 임대차 0.4%, 미충족 시 토지·상가 등 기준 적용<br>
+                            <strong>토지·상가 등:</strong> 매매·교환·임대차 모두 0.9% 이내<br>
+                            ※ 주택 임대차는 위 ‘전세·월세’ 계산기를 이용하세요.
+                        </p>
+                    </div>
+                </div>
+<div class="empty-state"><div class="es-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18.5h2M12 18.5h4"/></svg></div><b>중개보수 상한</b><span>거래 대상과 금액을 넣어주세요</span><em>입력하면 결과가 바로 계산됩니다</em></div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer-promo">
+        <div class="footer-promo-info">
+            <div class="footer-promo-eyebrow">HITOP CONSULTING</div>
+            <div class="footer-promo-title">계산 결과, 실제 매물로 확인해 보세요</div>
+            <p class="footer-promo-desc">하이탑부동산이 조건에 맞는 상가·수익형 매물과 실제 임대 현황을 직접 안내해 드립니다.</p>
+            <a href="tel:031-949-8969" class="footer-promo-phone">031-949-8969</a>
+        </div>
+        <a
+            href="https://hitoprealty.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-home-link"
+        >
+            하이탑부동산 홈페이지 →
+        </a>
+    </footer>
+</div>
+
+<script>
+    // ========== 공통 유틸 ==========
+    function fmtInput(input) {
+        let v = input.value.replace(/,/g, '').replace(/[^\d]/g, '');
+        if (v === '') { input.value = ''; return; }
+        input.value = Number(v).toLocaleString();
+    }
+
+    function getVal(id) {
+        const el = document.getElementById(id);
+        if (!el) return 0;
+        return parseFloat(el.value.replace(/,/g, '')) || 0;
+    }
+
+    function fmt(n) {
+        return Math.round(n).toLocaleString() + '원';
+    }
+
+    function koreanAmount(n) {
+        if (!n || n === 0) return '';
+        const units = ['', '만', '억', '조'];
+        let result = '';
+        const man = Math.floor(n / 10000);
+        const remain = n % 10000;
+        const eok = Math.floor(man / 10000);
+        const manRem = man % 10000;
+        if (eok > 0) result += eok.toLocaleString() + '억 ';
+        if (manRem > 0) result += manRem.toLocaleString() + '만 ';
+        if (remain > 0) result += remain.toLocaleString();
+        return result.trim() + '원';
+    }
+
+    function showPreview(input, previewId) {
+        const v = parseFloat(input.value.replace(/,/g, '')) || 0;
+        const el = document.getElementById(previewId);
+        if (!el) return;
+        if (v > 0) {
+            el.textContent = '→ ' + koreanAmount(v);
+            el.classList.add('show');
+        } else {
+            el.classList.remove('show');
+        }
+    }
+
+    function switchTab(index) {
+        document.querySelectorAll('.tab').forEach((t, i) => {
+            t.classList.toggle('active', i === index);
+        });
+        document.querySelectorAll('.calculator').forEach((c, i) => {
+            c.classList.toggle('active', i === index);
+        });
+    }
+
+    // ========== 상가 수익률 ==========
+    function toggleLoan() {
+        const on = document.getElementById('includeLoan').checked;
+        document.getElementById('loanSection').classList.toggle('show', on);
+        if (!on) {
+            document.getElementById('loanAmount').value = '';
+            document.getElementById('loanRate').value = '';
+        }
+    }
+
+    // 월 임대료가 매매가 대비 비정상적으로 큰 경우 경고 (금액 단위 오입력 방지)
+    function checkRentWarning() {
+        const price = getVal('price');
+        const rent = getVal('rent');
+        const warningEl = document.getElementById('rentWarning');
+        if (price > 0 && rent > 0 && rent >= price * 0.05) {
+            warningEl.textContent = '⚠️ 월 임대료가 매우 크게 입력되었습니다. 금액 단위를 확인해주세요.';
+            warningEl.classList.add('show');
+        } else {
+            warningEl.classList.remove('show');
+        }
+    }
+
+    // 보증금이 매매가보다 크거나 같은 경우 경고
+    function checkDepositWarning() {
+        const price = getVal('price');
+        const deposit = getVal('deposit');
+        const warningEl = document.getElementById('depositWarning');
+        if (price > 0 && deposit > 0 && deposit >= price) {
+            warningEl.textContent = '⚠️ 보증금이 매매가보다 크거나 같습니다. 입력값을 확인해주세요.';
+            warningEl.classList.add('show');
+        } else {
+            warningEl.classList.remove('show');
+        }
+    }
+
+    function calculateYield() {
+        const price = getVal('price');
+        const rent = getVal('rent');
+        const deposit = getVal('deposit');
+        const includeLoan = document.getElementById('includeLoan').checked;
+        const loanAmount = getVal('loanAmount');
+        const loanRate = getVal('loanRate');
+
+        if (price === 0 || rent === 0) { alert('매매가와 월 임대료를 입력해주세요.'); return; }
+
+        checkRentWarning();
+        checkDepositWarning();
+        if (deposit >= price) { alert('보증금이 매매가보다 크거나 같습니다. 입력값을 확인해주세요.'); return; }
+
+        const tax = price * 0.046;
+        const annualRent = rent * 12;
+        let actualInvestment = includeLoan && loanAmount > 0
+            ? price - loanAmount - deposit
+            : price - deposit;
+        let annualLoanInterest = 0;
+        if (includeLoan && loanAmount > 0 && loanRate > 0) {
+            annualLoanInterest = loanAmount * (loanRate / 100);
+        }
+        const netIncome = annualRent - annualLoanInterest;
+        const yieldRate = actualInvestment > 0 ? (netIncome / actualInvestment * 100) : 0;
+
+        document.getElementById('yieldInputSummary').innerHTML =
+            `<strong>📋 입력값 요약</strong>매매가 ${koreanAmount(price)} · 보증금 ${koreanAmount(deposit)} · 월 임대료 ${koreanAmount(rent)} · 연 임대료 ${koreanAmount(annualRent)}`;
+
+        document.getElementById('salePriceDisplay').textContent = fmt(price);
+        document.getElementById('taxDisplay').textContent = fmt(tax);
+        document.getElementById('annualRent').textContent = fmt(annualRent);
+
+        const loanRow = document.getElementById('loanInterestRow');
+        if (includeLoan && loanAmount > 0) {
+            loanRow.style.display = 'flex';
+            document.getElementById('annualLoanInterest').textContent = fmt(annualLoanInterest);
+        } else {
+            loanRow.style.display = 'none';
+        }
+
+        document.getElementById('actualInvestment').textContent = fmt(actualInvestment);
+        document.getElementById('yieldRate').textContent = yieldRate.toFixed(2) + '%';
+
+        let exp = `📊 수익률 계산 상세\n`;
+        exp = `매매가 ${koreanAmount(price)}에서 보증금 ${koreanAmount(deposit)}을 제외한 실투자금 ${koreanAmount(actualInvestment)}에 대해, `;
+        exp += `연간 임대수익 ${koreanAmount(annualRent)}`;
+        if (includeLoan && annualLoanInterest > 0) exp += ` - 대출이자 ${koreanAmount(annualLoanInterest)} = 순수익 ${koreanAmount(netIncome)}`;
+        exp += `으로 실질 수익률 <strong>${yieldRate.toFixed(2)}%</strong>가 산출되었습니다.`;
+        if (yieldRate >= 6) exp += ` ✅ 수익률이 양호한 수준입니다.`;
+        else if (yieldRate >= 4) exp += ` ℹ️ 평균적인 수익률 수준입니다.`;
+        else exp += ` ⚠️ 수익률이 낮은 편이니 투자 조건을 재검토해보세요.`;
+
+        const expEl = document.getElementById('yieldExplanation');
+        expEl.innerHTML = `<strong>💬 계산 결과 해설</strong>${exp}`;
+        document.getElementById('yieldResult').classList.add('show');
+
+        renderLoanCompare(includeLoan && loanAmount > 0, price, deposit, annualRent, loanAmount, annualLoanInterest, actualInvestment, netIncome, yieldRate);
+    }
+
+    // 대출 있음 선택 시 동일 조건의 '대출 없음' 결과와 비교 분석
+    function renderLoanCompare(shouldShow, price, deposit, annualRent, loanAmount, annualLoanInterest, loanInvestment, loanNetIncome, loanYieldRate) {
+        const compareEl = document.getElementById('loanCompare');
+        if (!shouldShow) {
+            compareEl.classList.remove('show');
+            return;
+        }
+
+        const noLoanInvestment = price - deposit;
+        const noLoanInterest = 0;
+        const noLoanNetIncome = annualRent;
+        const noLoanYieldRate = noLoanInvestment > 0 ? (noLoanNetIncome / noLoanInvestment * 100) : 0;
+
+        document.getElementById('cmpNoLoanInvestment').textContent = fmt(noLoanInvestment);
+        document.getElementById('cmpNoLoanRent').textContent = fmt(annualRent);
+        document.getElementById('cmpNoLoanInterest').textContent = fmt(noLoanInterest);
+        document.getElementById('cmpNoLoanNetIncome').textContent = fmt(noLoanNetIncome);
+        document.getElementById('cmpNoLoanYield').textContent = noLoanYieldRate.toFixed(2) + '%';
+
+        document.getElementById('cmpLoanInvestment').textContent = fmt(loanInvestment);
+        document.getElementById('cmpLoanRent').textContent = fmt(annualRent);
+        document.getElementById('cmpLoanInterest').textContent = fmt(annualLoanInterest);
+        document.getElementById('cmpLoanNetIncome').textContent = fmt(loanNetIncome);
+        document.getElementById('cmpLoanYield').textContent = loanYieldRate.toFixed(2) + '%';
+
+        const equityReduction = noLoanInvestment - loanInvestment; // 초기 자기자본 절감액 (= 대출금)
+        const netIncomeDiff = loanNetIncome - noLoanNetIncome;     // 연 순수익 차이
+        const yieldDiffPp = loanYieldRate - noLoanYieldRate;       // 수익률 차이 (%p)
+
+        let netIncomeLine;
+        if (netIncomeDiff < 0) netIncomeLine = `연 순수익은 대출 없음보다 ${koreanAmount(Math.abs(netIncomeDiff))} 감소합니다.`;
+        else if (netIncomeDiff > 0) netIncomeLine = `연 순수익은 대출 없음보다 ${koreanAmount(Math.abs(netIncomeDiff))} 증가합니다.`;
+        else netIncomeLine = `연 순수익은 대출 없음과 동일합니다.`;
+
+        let yieldLine;
+        if (yieldDiffPp > 0) yieldLine = `자기자본 수익률은 ${noLoanYieldRate.toFixed(2)}%에서 ${loanYieldRate.toFixed(2)}%로 ${Math.abs(yieldDiffPp).toFixed(2)}%p 상승합니다.`;
+        else if (yieldDiffPp < 0) yieldLine = `자기자본 수익률은 ${noLoanYieldRate.toFixed(2)}%에서 ${loanYieldRate.toFixed(2)}%로 ${Math.abs(yieldDiffPp).toFixed(2)}%p 하락합니다.`;
+        else yieldLine = `자기자본 수익률은 ${loanYieldRate.toFixed(2)}%로 변동이 없습니다.`;
+
+        document.getElementById('loanCompareSummary').innerHTML =
+            `- 대출 이용 시 초기 자기자본이 ${koreanAmount(equityReduction)} 줄어듭니다.<br>` +
+            `- 연간 대출이자는 ${koreanAmount(annualLoanInterest)}입니다.<br>` +
+            `- ${netIncomeLine}<br>` +
+            `- ${yieldLine}`;
+
+        const analysisEl = document.getElementById('loanCompareAnalysis');
+        if (loanNetIncome <= 0) {
+            analysisEl.textContent = '대출이자 부담으로 연 순수익이 0 이하입니다. 대출 조건을 다시 확인하세요.';
+            analysisEl.className = 'loan-compare-analysis negative';
+        } else if (yieldDiffPp > 0) {
+            analysisEl.textContent = '대출을 활용하면 자기자본 투입액이 줄어 자기자본 수익률은 높아지지만, 연간 이자 부담으로 순수익은 감소합니다.';
+            analysisEl.className = 'loan-compare-analysis positive';
+        } else {
+            analysisEl.textContent = '대출이자 부담이 커 대출 활용 시 자기자본 수익률이 낮아집니다.';
+            analysisEl.className = 'loan-compare-analysis negative';
+        }
+
+        compareEl.classList.add('show');
+    }
+
+    function resetYield() {
+        ['price','rent','deposit','loanAmount','loanRate'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('includeLoan').checked = false;
+        document.getElementById('loanSection').classList.remove('show');
+        document.getElementById('yieldResult').classList.remove('show');
+        document.getElementById('loanCompare').classList.remove('show');
+        document.querySelectorAll('#calc-0 .amount-preview').forEach(el => el.classList.remove('show'));
+        document.getElementById('rentWarning').classList.remove('show');
+        document.getElementById('depositWarning').classList.remove('show');
+    }
+
+    // ========== 임대료 인상 ==========
+    // 변경 후 보증금 사용자 직접 수정 여부 (자동 연동 제어)
+    let newDepositManualEdit = false;
+
+    function syncNewDeposit() {
+        if (newDepositManualEdit) return;
+        const newDepositEl = document.getElementById('newDeposit');
+        newDepositEl.value = document.getElementById('currentDeposit').value;
+        showPreview(newDepositEl, 'newDeposit-preview');
+    }
+
+    function onNewDepositInput() {
+        const newDepositEl = document.getElementById('newDeposit');
+        if (newDepositEl.value.trim() === '') {
+            newDepositManualEdit = false;
+            syncNewDeposit();
+        } else {
+            newDepositManualEdit = true;
+        }
+    }
+
+    function calculateRentIncrease() {
+        const curDep = getVal('currentDeposit');
+        const newDep = getVal('newDeposit');
+        const curRent = getVal('currentRent');
+        const increaseRate = getVal('increaseRate');
+        const monthlyConvRate = getVal('monthlyConvRate'); // 월차임 전환 시 산정률 (전환율로 그대로 사용, 예: 4.75%)
+        const baseRate = getVal('baseRate');               // 한국은행 기준금리 (결과 해설 참고 표시용)
+
+        if (curDep === 0 && curRent === 0) { alert('임대보증금 또는 월 임대료를 입력해주세요.'); return; }
+        if (increaseRate > 5) { alert('임대료 인상률은 최대 5%까지 입력할 수 있습니다.'); return; }
+
+        const convRate = monthlyConvRate; // 전환율(%)
+
+        // 렌트홈 방식:
+        // 변경 전 환산보증금 = 변경 전 보증금 + (변경 전 월 임대료 × 12) / 전환율
+        const curEquivDep = curDep + (curRent * 12) / (convRate / 100);
+
+        // 변경 후 환산보증금 = 변경 전 환산보증금 × (1 + 인상률 ÷ 100)
+        const maxEquivDep = curEquivDep * (1 + increaseRate / 100);
+
+        // 변경 후 월 임대료 = (변경 후 환산보증금 - 변경 후 보증금) × 전환율 ÷ 12
+        let newRent = (maxEquivDep - newDep) * (convRate / 100) / 12;
+        if (newRent < 0) newRent = 0;
+        newRent = Math.round(newRent);
+
+        const beforeAnnualRent = curRent * 12;
+        const afterAnnualRent = newRent * 12;
+
+        document.getElementById('beforeDeposit').textContent = curDep.toLocaleString();
+        document.getElementById('afterDeposit').textContent = newDep.toLocaleString();
+        document.getElementById('beforeRent').textContent = curRent.toLocaleString();
+        document.getElementById('afterRent').textContent = newRent.toLocaleString();
+        document.getElementById('beforeAnnualRent').textContent = beforeAnnualRent.toLocaleString();
+        document.getElementById('afterAnnualRent').textContent = afterAnnualRent.toLocaleString();
+
+        let exp = `적용 인상률 <strong>${increaseRate}%</strong><br>`;
+        exp += `변경 전 환산보증금: ${koreanAmount(Math.round(curEquivDep))} → 변경 후 환산보증금: <strong>${koreanAmount(Math.round(maxEquivDep))}</strong><br>`;
+        exp += `월차임 전환 시 산정률 ${monthlyConvRate}% · 한국은행 기준금리 ${baseRate}%`;
+
+        document.getElementById('rentExplanation').innerHTML = `<strong>💬 계산 결과 해설</strong>${exp}`;
+        document.getElementById('rentResult').classList.add('show');
+    }
+
+    function resetRentIncrease() {
+        ['currentDeposit','currentRent','newDeposit'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('increaseRate').value = '5';
+        document.getElementById('monthlyConvRate').value = String(window._hitopConv || 5.25);
+        document.getElementById('baseRate').value = String(window._hitopBase || 3.25);
+        newDepositManualEdit = false;
+        document.getElementById('rentResult').classList.remove('show');
+        document.querySelectorAll('#calc-1 .amount-preview').forEach(el => el.classList.remove('show'));
+    }
+
+    // ========== 중개수수료 (경기도 부동산 중개보수 요율표) ==========
+    function updateBrokerageUI() {
+        const propType = document.getElementById('brokeragePropertyType').value;
+        const txType = document.getElementById('transactionType').value;
+        const isHouseRent = propType === 'house' && txType === 'rent';
+        const isRent = txType === 'rent';
+
+        document.getElementById('officetelConditionGroup').style.display = propType === 'officetel' ? 'block' : 'none';
+        document.getElementById('housingRentalEmbed').style.display = isHouseRent ? 'block' : 'none';
+        document.getElementById('brokerageGenericSection').style.display = isHouseRent ? 'none' : 'block';
+
+        document.getElementById('saleAmountGroup').style.display = isRent ? 'none' : 'block';
+        document.getElementById('rentDepositGroup').style.display = isRent ? 'block' : 'none';
+        document.getElementById('monthlyRentGroup').style.display = isRent ? 'block' : 'none';
+
+        const info = {
+            'house': '매매·교환 0.4~0.6%(구간별 한도액 있음), 임대차는 아래 전세·월세 계산기를 이용하세요',
+            'officetel': '요건 충족 시 매매·교환 0.5% / 임대차 0.4%, 미충족 시 토지·상가 등 기준(0.9% 이내)',
+            'land': '매매·교환·임대차 모두 0.9% 이내'
+        };
+        document.getElementById('brokerageInfo').textContent = info[propType] || '유형별 상한요율이 다릅니다';
+    }
+
+    // 공통 부가세 계산: 중개보수 금액을 먼저 원 단위로 확정한 뒤, 그 금액을 기준으로 부가세를 계산한다.
+    function calcBrokerageVat(preVatFee) {
+        const fee = Math.round(preVatFee);
+        const vat = Math.round(fee * 0.1);
+        const total = fee + vat;
+        return { fee, vat, total };
+    }
+
+    // 공통 부가세 결과 해설 (모든 중개수수료 유형에 동일하게 재사용)
+    function vatBreakdownHtml(fee, vat, total) {
+        return `<br><br>중개보수 상한액 <strong>${fmt(fee)}</strong><br>` +
+            `부가가치세 10% <strong>${fmt(vat)}</strong><br>` +
+            `부가세 포함 최종 금액 <strong>${fmt(total)}</strong><br>` +
+            `계산식: ${fmt(fee)} + ${fmt(vat)} = ${fmt(total)}<br>` +
+            `부가가치세 10%를 포함한 예상 최종 금액입니다.`;
+    }
+
+    function calculateBrokerage() {
+        const propType = document.getElementById('brokeragePropertyType').value;
+        const txType = document.getElementById('transactionType').value;
+        if (!propType) { alert('거래 대상을 선택해주세요.'); return; }
+        if (propType === 'house' && txType === 'rent') { return; } // 전세·월세 계산기에서 처리
+
+        let amount = 0;
+        if (txType === 'rent') {
+            const dep = getVal('rentDeposit');
+            const mr = getVal('monthlyRent');
+            if (dep === 0 && mr === 0) { alert('보증금 또는 월세를 입력해주세요.'); return; }
+            amount = dep + mr * 100;
+        } else {
+            amount = getVal('transactionAmount');
+            if (amount === 0) { alert('거래금액을 입력해주세요.'); return; }
+        }
+
+        let rate = 0.009;
+        let cap = 0;
+
+        if (propType === 'house') {
+            // 주택 매매·교환 (경기도 부동산 중개보수 요율표)
+            if (amount < 50000000) { rate = 0.006; cap = 250000; }
+            else if (amount < 200000000) { rate = 0.005; cap = 800000; }
+            else if (amount < 900000000) { rate = 0.004; cap = 0; }
+            else if (amount < 1200000000) { rate = 0.005; cap = 0; }
+            else if (amount < 1500000000) { rate = 0.006; cap = 0; }
+            else { rate = 0.007; cap = 0; }
+        } else if (propType === 'officetel') {
+            const qualifies = document.getElementById('officetelCondition').checked;
+            rate = qualifies ? (txType === 'sale' ? 0.005 : 0.004) : 0.009;
+        } else {
+            rate = 0.009; // 토지·상가 등
+        }
+
+        const rawFee = amount * rate;
+        const capped = cap > 0 && rawFee > cap;
+        const preVatFee = capped ? cap : rawFee;
+        const { fee, vat, total } = calcBrokerageVat(preVatFee);
+
+        document.getElementById('convertedAmount').textContent = fmt(amount);
+        document.getElementById('appliedRate').textContent = (rate * 100).toFixed(1) + '%';
+        document.getElementById('brokerageCap').textContent = cap > 0 ? fmt(cap) : '한도 없음';
+        document.getElementById('brokerageFee').textContent = fmt(fee);
+        document.getElementById('brokerageVat').textContent = fmt(vat);
+        document.getElementById('brokerageFeeTotal').textContent = fmt(total);
+
+        const typeNames = {'house':'주택','officetel':'오피스텔','land':'토지·상가 등'};
+        const txNames = {'sale':'매매·교환','rent':'임대차'};
+        let exp = `${typeNames[propType]} ${txNames[txType]} 기준, `;
+        if (txType === 'rent') {
+            exp += `환산 거래금액 ${koreanAmount(amount)}(보증금 + 월세×100)에 `;
+        } else {
+            exp += `거래금액 ${koreanAmount(amount)}에 `;
+        }
+        exp += `상한요율 ${(rate*100).toFixed(1)}%를 적용한 계산액은 ${fmt(rawFee)}입니다. `;
+        if (capped) {
+            exp += `법정 한도액 <strong>${fmt(cap)}</strong>을 초과하여 한도액이 최종 중개보수 상한액(<strong>${fmt(fee)}</strong>)으로 적용됩니다.`;
+        } else {
+            exp += `중개보수 상한액은 <strong>${fmt(fee)}</strong>입니다.`;
+        }
+        exp += vatBreakdownHtml(fee, vat, total);
+        exp += ` 단, 중개보수는 당사자 간 협의를 통해 상한액 이하에서 조정 가능합니다.`;
+        exp += `<br><small style="color:#8892ab;">일반과세자 기준이며 실제 부가가치세 적용 여부는 중개사무소의 과세유형에 따라 확인이 필요합니다.</small>`;
+
+        document.getElementById('brokerageExplanation').innerHTML = `<strong>💬 계산 결과 해설</strong>${exp}`;
+        document.getElementById('brokerageResult').classList.add('show');
+    }
+
+    function resetBrokerage() {
+        document.getElementById('brokeragePropertyType').value = '';
+        document.getElementById('transactionType').value = 'sale';
+        document.getElementById('officetelCondition').checked = false;
+        ['transactionAmount','rentDeposit','monthlyRent'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('brokerageCap').textContent = '한도 없음';
+        document.getElementById('brokerageResult').classList.remove('show');
+        document.querySelectorAll('#calc-2 .amount-preview').forEach(el => el.classList.remove('show'));
+        resetJeonse();
+        resetWolse();
+        updateBrokerageUI();
+    }
+
+    // ========== 주택·아파트 임대 중개보수 ==========
+    function switchHousingType(type) {
+        document.getElementById('subtab-jeonse').classList.toggle('active', type === 'jeonse');
+        document.getElementById('subtab-wolse').classList.toggle('active', type === 'wolse');
+        document.getElementById('housing-jeonse').classList.toggle('active', type === 'jeonse');
+        document.getElementById('housing-wolse').classList.toggle('active', type === 'wolse');
+    }
+
+    // 주택 임대차 중개보수 요율표 (전세·월세 공통)
+    function getHousingRentalRate(amount) {
+        if (amount < 50000000) return { rate: 0.005, cap: 200000, label: '5천만원 미만' };
+        if (amount < 100000000) return { rate: 0.004, cap: 300000, label: '5천만원 이상 1억원 미만' };
+        if (amount < 600000000) return { rate: 0.003, cap: 0, label: '1억원 이상 6억원 미만' };
+        if (amount < 1200000000) return { rate: 0.004, cap: 0, label: '6억원 이상 12억원 미만' };
+        if (amount < 1500000000) return { rate: 0.005, cap: 0, label: '12억원 이상 15억원 미만' };
+        return { rate: 0.006, cap: 0, label: '15억원 이상' };
+    }
+
+    function calculateJeonseFee() {
+        const deposit = getVal('jeonseDeposit');
+        if (deposit === 0) { alert('전세보증금을 입력해주세요.'); return; }
+
+        const { rate, cap, label } = getHousingRentalRate(deposit);
+        const rawFee = deposit * rate;
+        const capped = cap > 0 && rawFee > cap;
+        const preVatFee = capped ? cap : rawFee;
+        const { fee, vat, total } = calcBrokerageVat(preVatFee);
+
+        document.getElementById('jeonseAmount').textContent = fmt(deposit);
+        document.getElementById('jeonseRate').textContent = (rate * 100).toFixed(1) + '%';
+        document.getElementById('jeonseCap').textContent = cap > 0 ? fmt(cap) : '한도 없음';
+        document.getElementById('jeonseFee').textContent = fmt(fee);
+        document.getElementById('jeonseVat').textContent = fmt(vat);
+        document.getElementById('jeonseFeeTotal').textContent = fmt(total);
+
+        let exp = `전세보증금 ${koreanAmount(deposit)}은 ${label} 구간으로 요율 <strong>${(rate * 100).toFixed(1)}%</strong>가 적용되어 계산액은 ${fmt(rawFee)}입니다. `;
+        if (capped) {
+            exp += `법정 한도액 <strong>${fmt(cap)}</strong>을 초과하여 한도액이 최종 중개보수로 적용됩니다.`;
+        } else if (cap > 0) {
+            exp += `법정 한도액 ${fmt(cap)} 이내이므로 계산된 금액이 그대로 최대 중개보수입니다.`;
+        } else {
+            exp += `해당 구간은 한도액이 없어 계산된 금액이 그대로 최대 중개보수입니다.`;
+        }
+        exp += vatBreakdownHtml(fee, vat, total);
+
+        document.getElementById('jeonseExplanation').innerHTML = `<strong>💬 계산 결과 해설</strong>${exp}`;
+        document.getElementById('jeonseResult').classList.add('show');
+    }
+
+    function resetJeonse() {
+        document.getElementById('jeonseDeposit').value = '';
+        document.getElementById('jeonseResult').classList.remove('show');
+        document.querySelectorAll('#housing-jeonse .amount-preview').forEach(el => el.classList.remove('show'));
+    }
+
+    function calculateWolseFee() {
+        const dep = getVal('wolseDeposit');
+        const rent = getVal('wolseRent');
+        if (dep === 0 && rent === 0) { alert('보증금 또는 월세를 입력해주세요.'); return; }
+
+        let amount = dep + rent * 100;
+        let method = '월세 × 100';
+        if (amount < 50000000) {
+            amount = dep + rent * 70;
+            method = '월세 × 70';
+        }
+
+        const { rate, cap, label } = getHousingRentalRate(amount);
+        const rawFee = amount * rate;
+        const capped = cap > 0 && rawFee > cap;
+        const preVatFee = capped ? cap : rawFee;
+        const { fee, vat, total } = calcBrokerageVat(preVatFee);
+
+        document.getElementById('wolseAmount').textContent = fmt(amount);
+        document.getElementById('wolseMethod').textContent = method;
+        document.getElementById('wolseRate').textContent = (rate * 100).toFixed(1) + '%';
+        document.getElementById('wolseCap').textContent = cap > 0 ? fmt(cap) : '한도 없음';
+        document.getElementById('wolseFee').textContent = fmt(fee);
+        document.getElementById('wolseVat').textContent = fmt(vat);
+        document.getElementById('wolseFeeTotal').textContent = fmt(total);
+
+        let exp = `보증금 ${koreanAmount(dep)}에 월세 ${koreanAmount(rent)}를 (${method})으로 환산한 거래금액은 ${koreanAmount(amount)}이며, ${label} 구간 요율 <strong>${(rate * 100).toFixed(1)}%</strong>가 적용되어 계산액은 ${fmt(rawFee)}입니다. `;
+        if (capped) {
+            exp += `법정 한도액 <strong>${fmt(cap)}</strong>을 초과하여 한도액이 최종 중개보수로 적용됩니다.`;
+        } else if (cap > 0) {
+            exp += `법정 한도액 ${fmt(cap)} 이내이므로 계산된 금액이 그대로 최대 중개보수입니다.`;
+        } else {
+            exp += `해당 구간은 한도액이 없어 계산된 금액이 그대로 최대 중개보수입니다.`;
+        }
+        exp += vatBreakdownHtml(fee, vat, total);
+
+        document.getElementById('wolseExplanation').innerHTML = `<strong>💬 계산 결과 해설</strong>${exp}`;
+        document.getElementById('wolseResult').classList.add('show');
+    }
+
+    function resetWolse() {
+        ['wolseDeposit', 'wolseRent'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('wolseResult').classList.remove('show');
+        document.querySelectorAll('#housing-wolse .amount-preview').forEach(el => el.classList.remove('show'));
+    }
+
+    /* 입력 즉시 자동 계산 (경고창 없이) */
+    (function () {
+        const quiet = (fn) => { const a = window.alert; window.alert = () => {}; try { fn(); } finally { window.alert = a; } };
+        const map = [
+            ['#calc-0', () => getVal('price') > 0 && getVal('rent') > 0 && calculateYield],
+            ['#calc-1', () => (getVal('currentDeposit') > 0 || getVal('currentRent') > 0) && calculateRentIncrease],
+            ['#housing-jeonse', () => getVal('jeonseDeposit') > 0 && calculateJeonseFee],
+            ['#housing-wolse', () => (getVal('wolseDeposit') > 0 || getVal('wolseRent') > 0) && calculateWolseFee],
+            ['#brokerageGenericSection', () => document.getElementById('brokeragePropertyType').value && (getVal('transactionAmount') > 0 || getVal('rentDeposit') > 0 || getVal('monthlyRent') > 0) && calculateBrokerage],
+        ];
+        let t;
+        map.forEach(([sel, pick]) => {
+            const root = document.querySelector(sel); if (!root) return;
+            const run = () => { clearTimeout(t); t = setTimeout(() => { const fn = pick(); if (fn) quiet(fn); }, 280); };
+            root.addEventListener('input', run); root.addEventListener('change', run);
+        });
+        document.getElementById('calc-2').addEventListener('change', (e) => {
+            if (e.target.matches('select, input[type=checkbox]')) { const fn = map[4][1](); if (fn) quiet(fn); }
+        });
+    })();
+    /* 한국은행 기준금리 자동 반영 (하이탑 base-rate 서버) */
+    (async function () {
+        try {
+            const j = await fetch('https://xaxbkdnrzsghsabkdvzj.supabase.co/functions/v1/base-rate').then(r => r.json());
+            const rate = Number(j.rate); if (!isFinite(rate) || rate <= 0) return;
+            const conv = Math.round(Math.min(10, rate + 2) * 100) / 100;
+            window._hitopBase = rate; window._hitopConv = conv;
+            const b = document.getElementById('baseRate'), c = document.getElementById('monthlyConvRate');
+            if (b && b.value === b.defaultValue) b.value = String(rate);
+            if (c && c.value === c.defaultValue) c.value = String(conv);
+            const hb = document.getElementById('heroBase'); if (hb) hb.textContent = rate + '%';
+            const hh = document.getElementById('heroHouse'); if (hh) hh.textContent = conv + '%';
+            const hs = document.getElementById('heroShop'); if (hs) hs.textContent = (Math.round(Math.min(12, rate * 4.5) * 100) / 100) + '%';
+            const hd = document.getElementById('heroBaseDate'); if (hd && j.changed_on) hd.textContent = j.changed_on.replace(/-/g, '.') + ' 변경';
+            const n = document.getElementById('baseRateNote');
+            if (n && j.changed_on) n.textContent = `한국은행 기준금리 ${rate}% (${j.changed_on.replace(/-/g, '.')} 변경) 자동 반영`;
+        } catch (e) { /* 실패 시 기본값 사용 */ }
+    })();
+</script>
+</body>
+</html>
