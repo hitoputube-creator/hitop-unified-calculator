@@ -5,8 +5,8 @@
   "start_url": "/hitop-unified-calculator/",
   "scope": "/hitop-unified-calculator/",
   "display": "standalone",
-  "background_color": "#004d40",
-  "theme_color": "#004d40",
+  "background_color": "#0A1F5C",
+  "theme_color": "#0A1F5C",
   "orientation": "portrait-primary",
   "icons": [
     {

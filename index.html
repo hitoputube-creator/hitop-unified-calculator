@@ -3,437 +3,364 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>하이탑부동산 통합 계산기</title>ㄹ
+    <title>하이탑부동산 통합 계산기</title>
+    <meta name="description" content="상가 수익률, 임대료 인상, 전월세 전환, 취득세, 중개수수료, 적정 월세·매매가, 평당가를 한 번에 계산하는 하이탑부동산 통합 계산기입니다.">
+    <meta name="theme-color" content="#0A1F5C">
+    <link rel="icon" href="favicon.ico">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+/* ===== 하이탑부동산 계산기 공통 디자인 (hitoprealty.com/calculator.html 기준) ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--nv:#0A1F5C;--nv2:#13307a;--gd:#C9A84C;--gd2:#e6c76e;--ink:#0f172a;--mut:#64748b;--line:#e5e9f0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',-apple-system,BlinkMacSystemFont,'Segoe UI','Malgun Gothic',sans-serif;background:#f4f6fa;color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+.container{max-width:1160px;margin:0 auto;padding:0 24px}
+button{font-family:inherit}
+a{color:inherit}
 
-        body {
-            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-        }
+/* ── 상단 띠 · 헤더 ── */
+.top-bar{background:#0A1F5C;padding:6px 0}
+.top-bar .container{display:flex;justify-content:flex-end;align-items:center;gap:20px}
+.top-bar-hours{font-size:12px;color:#aab8d8}
+.top-bar-phone{font-size:12px;font-weight:600;color:#C9A84C;text-decoration:none}
+.top-bar-phone:hover{color:#e0c070}
+.site-hd{background:#fff;border-bottom:1px solid var(--line)}
+.site-hd .container{display:flex;justify-content:space-between;align-items:center;height:60px;gap:16px}
+.brand{display:flex;align-items:baseline;gap:8px;text-decoration:none;color:var(--nv)}
+.brand b{font-size:21px;font-weight:900;letter-spacing:.04em}
+.brand span{font-size:14px;font-weight:800;color:#334155;letter-spacing:-.02em}
+.site-nav{display:flex;align-items:center;gap:6px}
+.site-nav a{font-size:13.5px;font-weight:700;color:#334155;text-decoration:none;padding:8px 12px;border-radius:9px;transition:background .15s,color .15s}
+.site-nav a:hover{background:#eef2fa;color:var(--nv)}
+.site-nav a.nav-cta{background:linear-gradient(135deg,#e6c76e,#C9A84C);color:#0A1F5C;font-weight:800}
+.site-nav a.nav-cta:hover{background:linear-gradient(135deg,#f0d481,#d3b055)}
+@media (max-width:768px){.top-bar-hours{display:none}.site-nav a:not(.nav-cta){display:none}}
 
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
+/* ── 히어로 ── */
+.ch-hero{position:relative;overflow:hidden;background:radial-gradient(1200px 400px at 85% -20%,rgba(201,168,76,.22),transparent 60%),linear-gradient(135deg,#071747 0%,#0A1F5C 45%,#14347e 100%);color:#fff;padding:56px 0 112px}
+.ch-hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 95%);mask-image:linear-gradient(180deg,#000 0%,transparent 95%)}
+.ch-hero svg.ch-city{position:absolute;right:0;bottom:0;width:min(620px,70%);height:auto;opacity:.13}
+.ch-hero .container{position:relative}
+.ch-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--gd2);text-transform:uppercase}
+.ch-eyebrow::before{content:"";width:22px;height:1.5px;background:var(--gd2)}
+.ch-hero h1{font-size:clamp(28px,4.2vw,42px);font-weight:800;letter-spacing:-.03em;margin:12px 0 10px;line-height:1.2}
+.ch-hero h1 em{font-style:normal;background:linear-gradient(90deg,#f3dd9a,#C9A84C);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ch-hero p{margin:0;color:#c5d0ea;font-size:15px}
+.ch-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.ch-chips>span{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);font-size:12.5px;color:#e3e9f7;backdrop-filter:blur(6px)}
+.ch-chips b{color:#fff;font-weight:800}
+.ch-chips .dot{width:6px;height:6px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.2)}
+.ch-chips em{font-style:normal}
 
-        header {
-            text-align: center;
-            color: white;
-            margin-bottom: 40px;
-            padding: 40px 20px;
-        }
+/* ── 탭 카드 ── */
+.ct-tabs{position:relative;z-index:2;margin-top:-72px;display:grid;grid-template-columns:repeat(var(--cols,4),1fr);gap:14px}
+.ct-tabs.cols-2{max-width:640px;grid-template-columns:repeat(2,1fr)}
+.ct-tab,.tab{text-align:left;border:1px solid var(--line);background:#fff;border-radius:16px;padding:18px 18px 16px;cursor:pointer;font-family:inherit;box-shadow:0 10px 30px -14px rgba(10,31,92,.25);transition:transform .18s,box-shadow .18s,border-color .18s,background .18s;display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center;color:inherit}
+.ct-tab:hover,.tab:hover{transform:translateY(-3px);box-shadow:0 16px 34px -14px rgba(10,31,92,.35)}
+.ct-tab i,.tab i{grid-row:span 2;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#eef2fa;color:var(--nv);transition:inherit}
+.ct-tab i svg,.tab i svg{width:22px;height:22px}
+.ct-tab b,.tab b{font-size:15.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+.ct-tab span,.tab span{font-size:12px;color:var(--mut);margin-top:2px}
+.ct-tab.active,.tab.active{background:linear-gradient(150deg,#0A1F5C,#16357f);border-color:var(--gd);box-shadow:0 18px 36px -14px rgba(10,31,92,.55),inset 0 0 0 1px rgba(201,168,76,.5)}
+.ct-tab.active i,.tab.active i{background:rgba(201,168,76,.18);color:var(--gd2)}
+.ct-tab.active b,.tab.active b{color:#fff}
+.ct-tab.active span,.tab.active span{color:#b9c5e3}
 
-        h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
-        }
+/* ── 본문 레이아웃 ── */
+.calc-section{padding:28px 0 64px}
+.calc-basis{font-size:12.5px;color:var(--mut);margin:4px 0 18px}
+.calc-basis b{color:var(--nv)}
+.calc-panel{display:none}
+.calc-panel.active{display:block;animation:cpIn .35s ease}
+@keyframes cpIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.calc-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:24px;align-items:start}
+.calc-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px 24px 20px;box-shadow:0 1px 2px rgba(15,23,42,.04),0 12px 32px -18px rgba(15,23,42,.18);display:flex;flex-direction:column;min-width:0}
+.calc-card h2{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;color:var(--ink);margin:0 0 6px;letter-spacing:-.03em}
+.calc-card h2::before{content:"";width:4px;height:20px;border-radius:2px;background:linear-gradient(180deg,var(--gd2),var(--gd))}
+.calc-desc{font-size:13px;color:var(--mut);margin:0 0 6px;line-height:1.65}
 
-        .subtitle {
-            font-size: 1.1em;
-            opacity: 0.95;
-        }
+/* ── 입력 ── */
+.f-row{margin-bottom:16px}
+.f-row.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.f-row.two>div{min-width:0}
+.f-row label{display:block;font-size:12.5px;font-weight:700;color:#334155;margin-bottom:7px;letter-spacing:-.01em}
+.f-row label em{font-style:normal;font-weight:600;color:#94a3b8;font-size:11px;margin-left:4px;padding:1px 6px;border-radius:5px;background:#f1f5f9}
+.f-in{display:flex;align-items:center;border:1.5px solid #e2e8f0;border-radius:12px;background:#fbfcfe;transition:border-color .15s,box-shadow .15s,background .15s}
+.f-in:hover{border-color:#cbd5e1}
+.f-in:focus-within{border-color:var(--nv);box-shadow:0 0 0 4px rgba(10,31,92,.08);background:#fff}
+.f-ic{flex:none;width:34px;height:34px;margin-left:8px;border-radius:9px;display:grid;place-items:center;background:#eef2fa;color:#5b6b8f}
+.f-in:focus-within .f-ic{background:var(--nv);color:#fff}
+.f-ic svg{width:16px;height:16px}
+.f-in input{flex:1;min-width:64px;width:100%;border:none;background:transparent;padding:13px 12px;font-size:17px;font-weight:800;color:var(--ink);font-family:inherit;outline:none;text-align:right;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.f-in input::placeholder{color:#c0c8d6;font-weight:500;font-size:14px}
+.f-in input[readonly]{color:#8a6a1c}
+.f-in>span{padding:0 14px 0 2px;font-size:13px;color:var(--mut);font-weight:700}
+.f-in .kor{margin:0 0 0 8px;font-size:11.5px;white-space:nowrap;flex:none;display:block;color:#a9852e;font-weight:700}
+.f-in .kor:empty{display:none}
+.f-row.two .f-ic{display:none}
+.f-row.two .f-in .kor{margin-left:12px}
+.f-hint{display:block;font-size:12px;color:#94a3b8;margin:6px 0 0;line-height:1.6}
+.tip{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:#e2e8f0;color:#64748b;font-size:10px;font-style:normal;font-weight:800;cursor:help;margin-left:3px}
+label.has-quick{display:flex!important;align-items:center;justify-content:space-between;gap:8px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.quick button{border:1px solid #dde3ee;background:#fff;color:#475569;font-family:inherit;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;cursor:pointer;transition:all .15s}
+.quick button:hover{border-color:var(--nv);color:var(--nv);background:#f3f6fc}
 
-        .tab-container {
-            background: white;
-            border-radius: 15px 15px 0 0;
-            overflow: hidden;
-            box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
-        }
+.fold{position:relative;margin-top:30px;padding:16px 16px 4px;background:#f8fafd;border:1px solid #e1e7f0;border-radius:0 14px 14px 14px}
+.fold-tab{position:absolute;top:-25px;left:-1px;height:25px;display:flex;align-items:center;gap:6px;padding:0 14px;background:#f8fafd;border:1px solid #e1e7f0;border-bottom:none;border-radius:10px 10px 0 0;font-size:12.5px;font-weight:800;color:var(--nv);letter-spacing:-.01em}
+.fold-tab::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;background:inherit}
+.fold-tab em{font-style:normal;font-weight:600;font-size:11px;color:#94a3b8}
+.fold-extra,.fold-extra .fold-tab{background:#fbf7ec;border-color:#ecdcae}
+.fold-extra .fold-tab{color:#8a6a1c}
+.fold-extra .fold-tab em{color:#b39a5c}
+.fold-extra .f-ic{background:#f5ecd2;color:#8a6a1c}
+.fold-extra .f-hint{color:#a08a55;margin:0 0 12px;font-size:11.5px}
+.fold .f-in{background:#fff}
+.fold .f-row{margin-bottom:12px}
+.fold label{margin-bottom:5px!important}
+.fold .f-in input{padding:10px 10px;font-size:16px}
+.fold .f-ic{width:30px;height:30px}
 
-        .tabs {
-            display: flex;
-            background: #f8f9fa;
-            border-bottom: 2px solid #e9ecef;
-            flex-wrap: wrap;
-        }
+.btn-row{display:flex;gap:10px;margin-top:22px}
+.btn-main{flex:1;border:none;padding:15px 18px;border-radius:12px;font-size:16px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(135deg,#0A1F5C 0%,#16357f 100%);box-shadow:0 12px 24px -12px rgba(10,31,92,.7),inset 0 0 0 1px rgba(201,168,76,.45);transition:transform .15s,box-shadow .15s;letter-spacing:-.01em}
+.btn-main:hover{transform:translateY(-2px);box-shadow:0 16px 28px -12px rgba(10,31,92,.75),inset 0 0 0 1px rgba(201,168,76,.7)}
+.btn-main:active{transform:none}
+.btn-sub{flex:none;border:1.5px solid #dde3ee;background:#fff;color:#475569;padding:15px 20px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-sub:hover{border-color:var(--nv);color:var(--nv);background:#f3f6fa}
 
-        .tab {
-            flex: 1;
-            padding: 15px 10px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s;
-            border: none;
-            background: none;
-            font-size: 0.9em;
-            color: #666;
-            min-width: 80px;
-        }
+/* ── 결과 카드 (네이비) ── */
+.calc-result{position:sticky;top:20px;overflow:hidden;border-radius:20px;padding:24px 26px 20px;color:#fff;background:radial-gradient(420px 220px at 100% 0%,rgba(201,168,76,.28),transparent 65%),linear-gradient(160deg,#081a4f 0%,#0A1F5C 50%,#162f74 100%);box-shadow:0 24px 48px -22px rgba(10,31,92,.6);min-width:0}
+.calc-result::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(255,255,255,.08);pointer-events:none}
+.r-main{padding-bottom:20px;margin-bottom:12px;border-bottom:1px dashed rgba(255,255,255,.18)}
+.r-main>span{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#c7d2ea;font-weight:700;letter-spacing:.02em;margin-bottom:10px}
+.r-main>span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gd);box-shadow:0 0 0 4px rgba(201,168,76,.18)}
+.r-main b{display:block;font-size:48px;font-weight:800;letter-spacing:-.035em;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}
+.r-main b.pending{color:rgba(255,255,255,.35);font-size:30px}
+.r-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.r-chips:empty{display:none}
+.r-chips span{display:inline-block;font-size:11.5px;font-weight:700;color:#f3dd9a;padding:4px 10px;border-radius:999px;background:rgba(201,168,76,.14);border:1px solid rgba(201,168,76,.35)}
+.gauge{margin-top:16px}
+.gauge[hidden]{display:none}
+.gauge-bar{position:relative;height:8px;border-radius:99px;background:linear-gradient(90deg,#64748b 0%,#94a3b8 30%,#e6c76e 55%,#4ade80 100%);opacity:.9}
+.gauge-dot{position:absolute;top:50%;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--gd);transform:translate(-50%,-50%);left:0;transition:left .5s cubic-bezier(.2,.8,.2,1);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.gauge-lbl{display:flex;justify-content:space-between;margin-top:7px;font-size:10.5px;color:#93a3c8}
+.r-list{margin:0}
+.r-list>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;font-size:13.5px;border-bottom:1px solid rgba(255,255,255,.06)}
+.r-list>div:last-child{border-bottom:none}
+.r-list dt{color:#aab8d8}
+.r-list dd{white-space:nowrap;margin:0;font-weight:800;color:#fff;text-align:right;font-variant-numeric:tabular-nums}
+.r-list .sub dt,.r-list .sub dd{color:#e6c76e;font-size:12.5px}
+.r-list dd.neg{color:#fca5a5}
+.r-extra{margin-top:12px;padding:6px 14px;border-radius:12px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.22)}
+.r-extra .r-extra-h dt{color:#e6c76e;font-weight:700;font-size:12px}
+.r-note{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.05);font-size:11.5px;line-height:1.75;color:#a7b5d6}
 
-        .tab:hover {
-            background: #e9ecef;
-        }
+/* 결과 대기 화면 */
+.calc-ph{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:10px;min-height:260px;padding:28px 28px 24px;border-radius:20px;color:#fff;background:radial-gradient(420px 220px at 100% 0%,rgba(201,168,76,.22),transparent 65%),linear-gradient(160deg,#081a4f 0%,#0A1F5C 50%,#162f74 100%);box-shadow:0 24px 48px -22px rgba(10,31,92,.5);position:sticky;top:20px}
+.calc-ph small{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--gd2)}
+.calc-ph b{font-size:22px;font-weight:800;letter-spacing:-.03em;color:#fff;line-height:1.35}
+.calc-ph span{font-size:13.5px;color:#aab8d8;line-height:1.7}
 
-        .tab.active {
-            background: white;
-            color: #667eea;
-            font-weight: bold;
-            border-bottom: 3px solid #667eea;
-        }
+/* ── 상담 CTA · 푸터 ── */
+.calc-cta{position:relative;overflow:hidden;margin-top:34px;border-radius:22px;padding:38px 40px;display:flex;justify-content:space-between;align-items:center;gap:24px;color:#fff;background:radial-gradient(600px 260px at 90% 0%,rgba(201,168,76,.22),transparent 65%),linear-gradient(100deg,#071747 0%,#0A1F5C 55%,#14347e 100%);box-shadow:0 24px 48px -24px rgba(10,31,92,.55)}
+.calc-cta small{display:block;font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--gd2);margin-bottom:8px}
+.calc-cta b{display:block;font-size:22px;font-weight:800;letter-spacing:-.03em;margin-bottom:6px}
+.calc-cta div>span{font-size:14px;color:#c9d3ea}
+.calc-cta-btns{display:flex;gap:10px;flex:none}
+.calc-cta-btns a{text-decoration:none;padding:14px 22px;border-radius:12px;font-weight:800;font-size:15px;transition:transform .15s,box-shadow .15s}
+.calc-cta-btns a:hover{transform:translateY(-2px)}
+.cb-tel{background:linear-gradient(135deg,#e6c76e,#C9A84C);color:#0A1F5C;box-shadow:0 10px 24px -10px rgba(201,168,76,.8)}
+.cb-req{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.4);backdrop-filter:blur(4px)}
+.calc-disclaimer{font-size:12px;color:#94a3b8;text-align:center;margin:18px 0 0}
+.site-ft{background:#0A1F5C;color:#aab8d8;padding:34px 0 30px;font-size:12.5px;line-height:1.9}
+.site-ft .ft-name{font-size:15px;font-weight:800;color:#fff;margin-bottom:6px}
+.site-ft a{color:#e6c76e;text-decoration:none}
+.site-ft a:hover{text-decoration:underline}
+.ft-links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,.12)}
+.ft-links a{font-weight:700;color:#dfe6f6}
+.ft-copy{margin-top:10px;color:#7f90b8}
 
-        .calculator {
-            display: none;
-            padding: 40px;
-            background: white;
-        }
+/* ── 반응형 ── */
+@media (max-width:980px){.ct-tabs{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:900px){
+  .calc-grid{grid-template-columns:1fr}
+  .calc-result,.calc-ph{position:static}
+  .calc-ph{min-height:0}
+  .calc-cta{flex-direction:column;align-items:flex-start;padding:30px 24px}
+}
+@media (max-width:520px){
+  .container{padding:0 16px}
+  .ch-hero{padding:40px 0 96px}
+  .ct-tabs{gap:10px}
+  .ct-tab,.tab{grid-template-columns:1fr;padding:14px;row-gap:8px}
+  .ct-tab i,.tab i{grid-row:auto;width:38px;height:38px}
+  .ct-tab b,.tab b{font-size:14px}
+  .ct-tab span,.tab span{display:none}
+  .f-row.two{grid-template-columns:1fr}
+  .calc-card,.calc-result{padding:22px 18px}
+  .r-main b{font-size:34px}
+  .calc-cta-btns{width:100%;flex-direction:column}
+  .calc-cta-btns a{width:100%;text-align:center;box-sizing:border-box}
+}
 
-        .calculator.active {
-            display: block;
-        }
+/* ===== 통합 계산기: 기존 마크업(클래스·ID)을 새 디자인으로 입히는 호환 레이어 ===== */
+.calculator{display:none}
+.calculator.active{display:block;animation:cpIn .35s ease}
+.calculator .calc-card>h2+p{font-size:13px;color:var(--mut);margin:0 0 18px;line-height:1.65}
 
-        .calculator h2 {
-            color: #333;
-            margin-bottom: 10px;
-            font-size: 1.8em;
-        }
+/* 입력 */
+.input-group{margin-bottom:16px}
+.input-group>label{display:block;font-size:12.5px;font-weight:700;color:#334155;margin-bottom:7px;letter-spacing:-.01em}
+.input-group input[type=text],.input-group select{width:100%;border:1.5px solid #e2e8f0;border-radius:12px;background:#fbfcfe;padding:13px 14px;font-size:17px;font-weight:800;color:var(--ink);font-family:inherit;outline:none;letter-spacing:-.01em;font-variant-numeric:tabular-nums;transition:border-color .15s,box-shadow .15s,background .15s}
+.input-group input[type=text]{text-align:right}
+.input-group select{font-size:15px;font-weight:700;cursor:pointer;appearance:none;-webkit-appearance:none;padding-right:38px;background:#fbfcfe url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center}
+.input-group input[type=text]::placeholder{color:#c0c8d6;font-weight:500;font-size:14px}
+.input-group input[type=text]:hover,.input-group select:hover{border-color:#cbd5e1}
+.input-group input[type=text]:focus,.input-group select:focus{border-color:var(--nv);box-shadow:0 0 0 4px rgba(10,31,92,.08);background-color:#fff}
+.input-group small{display:block;font-size:12px;color:#94a3b8;margin:6px 0 0;line-height:1.6}
+.amount-preview{display:none;margin-top:6px;font-size:12px;color:#a9852e;font-weight:700;text-align:right;min-height:16px}
+.amount-preview.show{display:block}
 
-        .calculator > p {
-            color: #666;
-            margin-bottom: 30px;
-        }
+/* 선택 버튼(세그먼트) */
+.btn-select-group,.conversion-direction{display:flex;flex-wrap:wrap;gap:4px;background:#eef1f6;border-radius:12px;padding:4px}
+.sel-btn,.direction-btn{flex:1 1 auto;border:none;background:transparent;padding:9px 14px;border-radius:9px;font-size:13.5px;font-weight:700;color:var(--mut);cursor:pointer;font-family:inherit;transition:all .15s;text-align:center;line-height:1.35}
+.sel-btn:hover,.direction-btn:hover{color:var(--nv)}
+.sel-btn.active,.direction-btn.active{background:#fff;color:var(--nv);box-shadow:0 2px 6px rgba(15,23,42,.12),inset 0 0 0 1px rgba(201,168,76,.45)}
+.conversion-direction{margin-bottom:18px}
 
-        .input-group {
-            margin-bottom: 25px;
-        }
+/* 토글 · 대출 섹션 */
+.toggle-container{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;padding:12px 16px;background:#f8fafd;border:1px solid #e1e7f0;border-radius:12px}
+.toggle-container label{font-size:13.5px;color:#334155;margin:0;font-weight:800}
+.toggle-switch{position:relative;width:52px;height:28px;flex:none;display:block}
+.toggle-switch input{opacity:0;width:0;height:0;position:absolute}
+.slider{position:absolute;cursor:pointer;inset:0;background:#cbd5e1;transition:.25s;border-radius:28px}
+.slider:before{position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;background:#fff;transition:.25s;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.toggle-switch input:checked+.slider{background:var(--nv)}
+.toggle-switch input:checked+.slider:before{transform:translateX(24px);background:var(--gd2)}
+.toggle-switch input:focus-visible+.slider{box-shadow:0 0 0 4px rgba(10,31,92,.15)}
+.loan-section{display:none;padding:16px 16px 2px;background:#f8fafd;border:1px solid #e1e7f0;border-radius:14px;margin:0 0 16px}
+.loan-section.show{display:block}
 
-        .input-group label {
-            display: block;
-            margin-bottom: 8px;
-            color: #333;
-            font-weight: 500;
-        }
+/* 수식 안내 박스 */
+.formula-box{margin:4px 0 18px;padding:14px 16px;border-radius:12px;background:#fbf7ec;border:1.5px dashed #e3cf95}
+.formula-box strong{display:block;font-size:12.5px;font-weight:800;color:#8a6a1c;margin-bottom:4px}
+.formula-box p{margin:0;font-size:13.5px;font-weight:700;color:#5c4a14;letter-spacing:-.01em}
 
-        .input-group input,
-        .input-group select {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #e9ecef;
-            border-radius: 8px;
-            font-size: 1em;
-            transition: border-color 0.3s;
-        }
+/* 체크박스 */
+.chk,.input-group>label.chk{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:700;color:#334155;cursor:pointer;margin:0!important}
+.chk input{width:18px;height:18px;accent-color:var(--nv);cursor:pointer;flex:none}
 
-        .input-group input:focus,
-        .input-group select:focus {
-            outline: none;
-            border-color: #667eea;
-        }
+/* 버튼 */
+.button-group{display:flex;gap:10px;margin-top:22px}
+.btn-primary{flex:1;border:none;padding:15px 18px;border-radius:12px;font-size:16px;font-weight:800;color:#fff;cursor:pointer;background:linear-gradient(135deg,#0A1F5C 0%,#16357f 100%);box-shadow:0 12px 24px -12px rgba(10,31,92,.7),inset 0 0 0 1px rgba(201,168,76,.45);transition:transform .15s,box-shadow .15s;font-family:inherit}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 28px -12px rgba(10,31,92,.75),inset 0 0 0 1px rgba(201,168,76,.7)}
+.btn-primary:active{transform:none}
+.btn-secondary{flex:none;border:1.5px solid #dde3ee;background:#fff;color:#475569;padding:15px 20px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn-secondary:hover{border-color:var(--nv);color:var(--nv);background:#f3f6fa}
 
-        .input-group small {
-            display: block;
-            margin-top: 5px;
-            color: #999;
-            font-size: 0.9em;
-        }
+/* 결과 카드 (.result = 계산 후 .show 로 표시) */
+.result{display:none;position:sticky;top:20px;overflow:hidden;border-radius:20px;padding:24px 26px 18px;color:#fff;background:radial-gradient(420px 220px at 100% 0%,rgba(201,168,76,.28),transparent 65%),linear-gradient(160deg,#081a4f 0%,#0A1F5C 50%,#162f74 100%);box-shadow:0 24px 48px -22px rgba(10,31,92,.6);min-width:0}
+.result::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1px solid rgba(255,255,255,.08);pointer-events:none}
+.result.show{display:flex;flex-direction:column;animation:cpIn .4s ease}
+.result.show+.calc-ph{display:none}
+.result-item{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 0;font-size:13.5px;border-bottom:1px solid rgba(255,255,255,.07)}
+.result-label{color:#aab8d8;font-weight:500}
+.result-value{color:#fff;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;font-size:14.5px;word-break:keep-all}
+.result-item.highlight{display:block;order:-1;padding:0 0 20px;margin-bottom:10px;border-bottom:1px dashed rgba(255,255,255,.18)}
+.result-item.highlight .result-label{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#c7d2ea;font-weight:700;letter-spacing:.02em;margin-bottom:10px}
+.result-item.highlight .result-label::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gd);box-shadow:0 0 0 4px rgba(201,168,76,.18)}
+.result-item.highlight .result-value{display:block;text-align:left;font-size:42px;font-weight:800;letter-spacing:-.035em;line-height:1.15;color:#fff}
+.result-item.sum-row{border-bottom:none}
+.result-item.sum-row .result-label,.result-item.sum-row .result-value{color:#e6c76e}
+.result-item:last-child{border-bottom:none}
+.result-item[style*="flex"]{display:flex}
 
-        /* 금액 미리보기 */
-        .amount-preview {
-            display: none;
-            margin-top: 6px;
-            padding: 6px 10px;
-            background: #f0f4ff;
-            border-radius: 6px;
-            color: #667eea;
-            font-size: 0.95em;
-            font-weight: 600;
-        }
-        .amount-preview.show {
-            display: block;
-        }
+.r-badge-wrap{order:-2;margin-bottom:14px}
+.r-badge{display:inline-block;font-size:12.5px;font-weight:800;color:#f3dd9a;padding:6px 14px;border-radius:999px;background:rgba(201,168,76,.14);border:1px solid rgba(201,168,76,.35)}
+.r-badge:empty{display:none}
 
-        .button-group {
-            display: flex;
-            gap: 10px;
-            margin: 30px 0;
-        }
+.result-explanation{margin-top:14px;padding:13px 15px;border-radius:12px;background:rgba(255,255,255,.05);border-left:3px solid var(--gd);font-size:12.5px;line-height:1.8;color:#c3cfe9}
+.result-explanation:empty{display:none}
+.result-explanation strong{display:block;margin-bottom:6px;color:#e6c76e;font-size:12.5px}
+.result-explanation strong+*{}
 
-        button {
-            flex: 1;
-            padding: 15px;
-            border: none;
-            border-radius: 8px;
-            font-size: 1.1em;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-weight: bold;
-        }
+/* 계산 기준 (접이식) */
+.notice{margin-top:12px;border-radius:12px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.22);color:#c3cfe9;font-size:12px;line-height:1.75}
+.notice summary{cursor:pointer;list-style:none;padding:11px 14px;font-weight:800;font-size:12.5px;color:#e6c76e;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.notice summary::-webkit-details-marker{display:none}
+.notice summary::after{content:"＋";font-weight:700;color:#e6c76e}
+.notice[open] summary::after{content:"－"}
+.notice[open] summary{border-bottom:1px solid rgba(201,168,76,.18)}
+.notice .notice-body{padding:10px 14px 12px}
+.notice p{margin:0 0 8px}
+.notice p.sep{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)}
+.notice strong{color:#f3dd9a}
+.notice small{color:#93a3c8;font-size:11.5px}
 
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
+table{width:100%;border-collapse:collapse;margin-top:2px;font-size:13px}
+th,td{padding:10px 8px;text-align:center;border:1px solid rgba(255,255,255,.13);font-variant-numeric:tabular-nums}
+th{background:rgba(255,255,255,.07);font-weight:800;color:#e6c76e;font-size:12px}
+td{color:#fff;font-weight:600}
+td:first-child{color:#aab8d8;font-weight:500}
+.notice table{font-size:11.5px;margin-top:6px}
+.notice th,.notice td{padding:7px 4px}
+.notice td:first-child{color:#fff}
 
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
-        }
+@media (max-width:900px){.result{position:static}}
+@media (max-width:520px){
+  .result{padding:22px 18px 14px}
+  .result-item.highlight .result-value{font-size:34px}
+  .button-group{margin-top:18px}
+}
 
-        .btn-secondary {
-            background: #e9ecef;
-            color: #666;
-        }
-
-        .btn-secondary:hover {
-            background: #dee2e6;
-        }
-
-        .result {
-            display: none;
-            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-            padding: 30px;
-            border-radius: 12px;
-            margin-top: 30px;
-        }
-
-        .result.show {
-            display: block;
-            animation: slideIn 0.5s;
-        }
-
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .result-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 15px;
-            margin-bottom: 10px;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-        }
-
-        .result-item:last-child {
-            margin-bottom: 0;
-        }
-
-        .result-label {
-            color: #666;
-            font-weight: 500;
-        }
-
-        .result-value {
-            color: #667eea;
-            font-weight: bold;
-            font-size: 1.2em;
-        }
-
-        .highlight {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            font-size: 1.2em;
-        }
-
-        .highlight .result-label,
-        .highlight .result-value {
-            color: white !important;
-        }
-
-        .notice {
-            background: #fff3cd;
-            border-left: 4px solid #ffc107;
-            padding: 15px;
-            margin-top: 20px;
-            border-radius: 4px;
-            color: #856404;
-        }
-
-        .notice strong {
-            display: block;
-            margin-bottom: 5px;
-        }
-
-        /* 결과 설명 박스 */
-        .result-explanation {
-            background: #e8f4fd;
-            border-left: 4px solid #667eea;
-            padding: 15px;
-            margin-top: 15px;
-            border-radius: 4px;
-            color: #334;
-            font-size: 0.95em;
-            line-height: 1.7;
-        }
-        .result-explanation strong {
-            display: block;
-            margin-bottom: 6px;
-            color: #667eea;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 10px;
-        }
-
-        th, td {
-            padding: 12px;
-            text-align: center;
-            border: 1px solid #dee2e6;
-        }
-
-        th {
-            background: #f8f9fa;
-            font-weight: bold;
-            color: #333;
-        }
-
-        footer {
-            text-align: center;
-            color: white;
-            margin-top: 40px;
-            padding: 20px;
-            opacity: 0.9;
-        }
-
-        footer a {
-            color: white;
-            text-decoration: none;
-            font-weight: bold;
-        }
-
-        .toggle-container {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 20px;
-            padding: 15px;
-            background: #f8f9fa;
-            border-radius: 8px;
-        }
-
-        .toggle-switch {
-            position: relative;
-            width: 60px;
-            height: 30px;
-        }
-
-        .toggle-switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #ccc;
-            transition: .4s;
-            border-radius: 30px;
-        }
-
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 22px;
-            width: 22px;
-            left: 4px;
-            bottom: 4px;
-            background-color: white;
-            transition: .4s;
-            border-radius: 50%;
-        }
-
-        input:checked + .slider { background-color: #667eea; }
-        input:checked + .slider:before { transform: translateX(30px); }
-
-        .loan-section {
-            display: none;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 8px;
-            margin-top: 15px;
-            border: 2px solid #667eea;
-        }
-
-        .loan-section.show { display: block; }
-
-        /* 선택 버튼 그룹 */
-        .btn-select-group {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .sel-btn {
-            flex: none;
-            padding: 9px 18px;
-            border: 2px solid #e9ecef;
-            border-radius: 8px;
-            cursor: pointer;
-            background: white;
-            color: #666;
-            font-size: 0.95em;
-            font-weight: 600;
-            transition: all 0.2s;
-        }
-        .sel-btn:hover { border-color: #667eea; color: #667eea; }
-        .sel-btn.active { border-color: #667eea; background: #667eea; color: white; }
-
-        /* 전월세 전환 탭 스타일 */
-        .conversion-direction {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        .direction-btn {
-            flex: 1;
-            padding: 12px;
-            border: 2px solid #e9ecef;
-            border-radius: 8px;
-            cursor: pointer;
-            background: white;
-            color: #666;
-            font-size: 0.95em;
-            font-weight: 600;
-            transition: all 0.3s;
-        }
-        .direction-btn.active {
-            border-color: #667eea;
-            background: #f0f4ff;
-            color: #667eea;
-        }
-
-        @media (max-width: 768px) {
-            h1 { font-size: 1.8em; }
-            .tab { flex-basis: 33.33%; padding: 12px 6px; font-size: 0.78em; }
-            .calculator { padding: 20px; }
-            .result-item { flex-direction: column; gap: 5px; }
-        }
     </style>
 </head>
 <body>
-<div class="container">
-    <header>
-        <h1>📊 하이탑부동산 통합 계산기</h1>
-        <p class="subtitle">상가 투자부터 임대료, 취득세, 중개수수료까지 한 번에 계산하세요</p>
-    </header>
+<div class="top-bar"><div class="container"><span class="top-bar-hours">📅 평일 10:00 ~ 19:00</span><a class="top-bar-phone" href="tel:031-949-8969">📞 031-949-8969</a></div></div>
+<header class="site-hd"><div class="container">
+    <a class="brand" href="https://hitoprealty.com/"><b>HITOP</b><span>하이탑부동산</span></a>
+    <nav class="site-nav" aria-label="하이탑부동산 바로가기">
+        <a href="https://hitoprealty.com/listings.html">매물보기</a>
+        <a href="https://hitoprealty.com/info.html">부동산정보</a>
+        <a href="https://blog.naver.com/newpajucity" target="_blank" rel="noopener">블로그</a>
+        <a class="nav-cta" href="https://hitoprealty.com/write-consult.html?type=sell">상담의뢰</a>
+    </nav>
+</div></header>
 
-    <div class="tab-container">
-        <div class="tabs">
-            <button class="tab active" onclick="switchTab(0)">📈 상가 수익률</button>
-            <button class="tab" onclick="switchTab(1)">📊 임대료 인상</button>
-            <button class="tab" onclick="switchTab(2)">🔄 전월세 전환</button>
-            <button class="tab" onclick="switchTab(3)">💰 취득세</button>
-            <button class="tab" onclick="switchTab(4)">🤝 중개수수료</button>
-            <button class="tab" onclick="switchTab(5)">📋 적정 월세</button>
-            <button class="tab" onclick="switchTab(6)">🏢 적정 매매가</button>
-            <button class="tab" onclick="switchTab(7)">📐 평당가 계산</button>
+<section class="ch-hero">
+    <svg class="ch-city" viewBox="0 0 620 220" fill="#fff" aria-hidden="true"><rect x="10" y="120" width="54" height="100"></rect><rect x="72" y="80" width="40" height="140"></rect><rect x="120" y="40" width="64" height="180"></rect><rect x="192" y="100" width="46" height="120"></rect><rect x="246" y="20" width="58" height="200"></rect><rect x="312" y="70" width="44" height="150"></rect><rect x="364" y="110" width="70" height="110"></rect><rect x="442" y="50" width="52" height="170"></rect><rect x="502" y="90" width="44" height="130"></rect><rect x="554" y="130" width="60" height="90"></rect></svg>
+    <div class="container">
+        <span class="ch-eyebrow">HITOP REAL ESTATE CALCULATOR</span>
+        <h1>하이탑 <em>통합 계산기</em></h1>
+        <p>상가 투자부터 임대료, 취득세, 중개수수료까지 한 번에 계산하세요.</p>
+        <div class="ch-chips">
+            <span><i class="dot"></i>계산기 <b>8종</b> 한 곳에서</span>
+            <span>금액 단위 <b>원</b></span>
+            <span>입력하면 <b>한글 금액</b> 자동 표시</span>
         </div>
+    </div>
+</section>
+
+<div class="container ct-tabs" role="tablist" aria-label="계산기 종류">
+            <button class="tab ct-tab active" onclick="switchTab(0)" role="tab"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"></path><path d="M7 15l4-4 3 3 5-6"></path><path d="M15 8h4v4"></path></svg></i><b>상가 수익률</b><span>실투자금 기준 수익률</span></button>
+            <button class="tab ct-tab" onclick="switchTab(1)" role="tab"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 4l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1z"></path><path d="M12 17v-6"></path><path d="M9.5 13.5L12 11l2.5 2.5"></path></svg></i><b>임대료 인상</b><span>5% 한도 계산</span></button>
+            <button class="tab ct-tab" onclick="switchTab(2)" role="tab"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-4-4"></path><path d="M20 16H6l4 4"></path></svg></i><b>전월세 전환</b><span>전세 ⇄ 월세 환산</span></button>
+            <button class="tab ct-tab" onclick="switchTab(3)" role="tab"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l9-6 9 6"></path><path d="M5 10v8M9 10v8M15 10v8M19 10v8"></path><path d="M3 20h18"></path></svg></i><b>취득세</b><span>유형·주택 수별 세액</span></button>
+            <button class="tab ct-tab" onclick="switchTab(4)" role="tab"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"></path><path d="M9 7h6M9 11h6M9 15h4"></path></svg></i><b>중개수수료</b><span>법정 상한요율</span></button>
+            <button class="tab ct-tab" onclick="switchTab(5)" role="tab"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg></i><b>적정 월세</b><span>목표 수익률 기준</span></button>
+            <button class="tab ct-tab" onclick="switchTab(6)" role="tab"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4a1 1 0 011-1h8a1 1 0 011 1v17"></path><path d="M15 9h3a1 1 0 011 1v11"></path><path d="M3 21h18M9 7h2M9 11h2M9 15h2"></path></svg></i><b>적정 매매가</b><span>월세·수익률 역산</span></button>
+            <button class="tab ct-tab" onclick="switchTab(7)" role="tab"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="20" height="8" rx="1.5"></rect><path d="M6 8v4M10 8v3M14 8v4M18 8v3"></path></svg></i><b>평당가 계산</b><span>단순·환산 평당가</span></button>
+</div>
+
+<section class="calc-section"><div class="container">
+    <p class="calc-basis">📌 금액은 <b>원 단위</b>로 입력하세요 · 계산 결과는 참고용이며 실제 세액·보수·임대료는 개별 조건에 따라 달라질 수 있습니다.</p>
 
         <!-- ===== 상가 수익률 계산기 ===== -->
         <div class="calculator active" id="calc-0">
+            <div class="calc-grid">
+            <div class="calc-card">
             <h2>상가 수익률 계산기</h2>
             <p>정확한 투자 분석으로 성공적인 상가 투자를 실현하세요</p>
 
@@ -481,7 +408,7 @@
                 <button class="btn-primary" onclick="calculateYield()">계산하기</button>
                 <button class="btn-secondary" onclick="resetYield()">초기화</button>
             </div>
-
+            </div>
             <div class="result" id="yieldResult">
                 <div class="result-item">
                     <span class="result-label">매매가</span>
@@ -508,26 +435,27 @@
                     <span class="result-value" id="yieldRate">0%</span>
                 </div>
                 <div class="result-explanation" id="yieldExplanation"></div>
-                <div class="notice">
-                    <strong>💡 수익률 계산 방법</strong>
-                    <p style="margin:8px 0 5px 0;">
+                <details class="notice"><summary>수익률 계산 방법</summary><div class="notice-body">
+                    <p>
                         <strong>대출 미포함:</strong> 실투자금 = 매매가 - 보증금<br>
                         수익률 = (연간 임대료 ÷ 실투자금) × 100
                     </p>
-                    <p style="margin:5px 0;">
+                    <p>
                         <strong>대출 포함:</strong> 실투자금 = 매매가 - 대출금 - 보증금<br>
                         수익률 = ((연간 임대료 - 연간 이자) ÷ 실투자금) × 100
                     </p>
-                    <p style="margin:10px 0 0 0; padding-top:10px; border-top:1px solid #ddd;">
+                    <p class="sep">
                         ※ 취득세는 참고용이며 수익률 계산에 포함되지 않습니다.<br>
                         ※ 실제 순수익률은 관리비, 재산세, 공실률 등을 추가로 고려해야 합니다.
                     </p>
-                </div>
+                </div></details>
             </div>
-        </div>
-
-        <!-- ===== 임대료 인상 계산기 ===== -->
+            <div class="calc-ph"><small>RESULT</small><b>값을 입력하고<br>계산하기를 누르세요</b><span>계산 결과와 쉬운 해설이 이 자리에 표시됩니다.</span></div>
+            </div>
+        </div><!-- ===== 임대료 인상 계산기 ===== -->
         <div class="calculator" id="calc-1">
+            <div class="calc-grid">
+            <div class="calc-card">
             <h2>임대료 인상 계산기</h2>
             <p>임대차 갱신 시 인상률(기본 5%)을 적용한 변경 후 임대료를 계산합니다</p>
 
@@ -571,7 +499,7 @@
                 <button class="btn-primary" onclick="calculateRentIncrease()">계산하기</button>
                 <button class="btn-secondary" onclick="resetRentIncrease()">초기화</button>
             </div>
-
+            </div>
             <div class="result" id="rentResult">
                 <table>
                     <tr>
@@ -596,15 +524,17 @@
                     </tr>
                 </table>
                 <div class="result-explanation" id="rentExplanation"></div>
-                <div class="notice">
+                <details class="notice"><summary>계산 기준 자세히 보기</summary><div class="notice-body">
                     주택임대차보호법 제7조의2에 따라 임대료 증액은 5%를 초과할 수 없습니다.<br>
                     보증금 변경 시 전월세전환율을 적용하여 월세를 조정할 수 있습니다.
-                </div>
+                </div></details>
             </div>
-        </div>
-
-        <!-- ===== 전월세 전환 계산기 (NEW) ===== -->
+            <div class="calc-ph"><small>RESULT</small><b>값을 입력하고<br>계산하기를 누르세요</b><span>계산 결과와 쉬운 해설이 이 자리에 표시됩니다.</span></div>
+            </div>
+        </div><!-- ===== 전월세 전환 계산기 (NEW) ===== -->
         <div class="calculator" id="calc-2">
+            <div class="calc-grid">
+            <div class="calc-card">
             <h2>전월세 전환 계산기</h2>
             <p>전세→월세 또는 월세→전세 전환 시 적정 금액을 계산합니다</p>
 
@@ -651,7 +581,7 @@
                 <button class="btn-primary" onclick="calculateConversion()">계산하기</button>
                 <button class="btn-secondary" onclick="resetConversion()">초기화</button>
             </div>
-
+            </div>
             <div class="result" id="conversionResult">
                 <div class="result-item">
                     <span class="result-label" id="convResult1Label">전세금</span>
@@ -670,22 +600,23 @@
                     <span class="result-value" id="convResultMain">0원</span>
                 </div>
                 <div class="result-explanation" id="convExplanation"></div>
-                <div class="notice">
-                    <strong>💡 전월세 전환율 공식</strong>
-                    <p style="margin:8px 0 5px 0;">
+                <details class="notice"><summary>전월세 전환율 공식</summary><div class="notice-body">
+                    <p>
                         <strong>전세→월세:</strong> 월세 = (전세금 - 변경보증금) × 전환율 ÷ 12<br>
                         <strong>월세→전세:</strong> 전세금 = 보증금 + (월세 × 12 ÷ 전환율)
                     </p>
-                    <p style="margin:10px 0 0 0; padding-top:10px; border-top:1px solid #ddd;">
+                    <p class="sep">
                         ※ 법정 전월세 전환율: 한국은행 기준금리 + 2%p<br>
                         ※ 실제 적용 전환율은 임대인·임차인 협의에 따라 달라질 수 있습니다.
                     </p>
-                </div>
+                </div></details>
             </div>
-        </div>
-
-        <!-- ===== 취득세 계산기 ===== -->
+            <div class="calc-ph"><small>RESULT</small><b>값을 입력하고<br>계산하기를 누르세요</b><span>계산 결과와 쉬운 해설이 이 자리에 표시됩니다.</span></div>
+            </div>
+        </div><!-- ===== 취득세 계산기 ===== -->
         <div class="calculator" id="calc-3">
+            <div class="calc-grid">
+            <div class="calc-card">
             <h2>취득세 계산기</h2>
             <p>2026년 기준 부동산 유형·주택 수·면적별 취득세를 계산합니다</p>
 
@@ -776,11 +707,11 @@
                 <button class="btn-primary" onclick="calculateAcquisitionTax()">계산하기</button>
                 <button class="btn-secondary" onclick="resetAcquisitionTax()">초기화</button>
             </div>
-
+            </div>
             <div class="result" id="taxResult">
                 <!-- 세율 요약 뱃지 -->
-                <div style="text-align:center; margin-bottom:15px;">
-                    <span id="taxRateBadge" style="display:inline-block; background:linear-gradient(135deg,#667eea,#764ba2); color:white; padding:8px 24px; border-radius:20px; font-size:1.1em; font-weight:700;"></span>
+                <div class="r-badge-wrap">
+                    <span id="taxRateBadge" class="r-badge"></span>
                 </div>
                 <div class="result-item">
                     <span class="result-label" id="acquisitionTaxLabel">취득세</span>
@@ -801,9 +732,8 @@
                 <div class="result-explanation" id="taxExplanation"></div>
 
                 <!-- 세율표 -->
-                <div class="notice" style="margin-top:15px;">
-                    <strong>📋 주택 취득세율표 (2026년 기준)</strong>
-                    <table style="margin-top:10px; font-size:0.85em;">
+                <details class="notice"><summary>주택 취득세율표 (2026년 기준)</summary><div class="notice-body">
+                    <table>
                         <tr><th>구분</th><th>취득가액</th><th>취득세율</th><th>농특세</th><th>합계</th></tr>
                         <tr><td rowspan="3">1주택</td><td>6억 이하</td><td>1%</td><td>85㎡초과 0.2%</td><td>1.1~1.3%</td></tr>
                         <tr><td>6억~9억</td><td>1~3% 누진</td><td>85㎡초과 0.2%</td><td>누진</td></tr>
@@ -818,13 +748,15 @@
                         <tr><td>증여(조정3억↑)</td><td>-</td><td>12%</td><td>0.2%</td><td>약 13%</td></tr>
                         <tr><td>상속</td><td>-</td><td>2.8%</td><td>없음</td><td>약 3.08%</td></tr>
                     </table>
-                    <p style="margin-top:8px; font-size:0.85em;">※ 지방교육세는 취득세의 10% &nbsp;※ 실제 세액은 전문가 확인 필요</p>
-                </div>
+                    <p class="sep">※ 지방교육세는 취득세의 10% &nbsp;※ 실제 세액은 전문가 확인 필요</p>
+                </div></details>
             </div>
-        </div>
-
-        <!-- ===== 중개수수료 계산기 ===== -->
+            <div class="calc-ph"><small>RESULT</small><b>값을 입력하고<br>계산하기를 누르세요</b><span>계산 결과와 쉬운 해설이 이 자리에 표시됩니다.</span></div>
+            </div>
+        </div><!-- ===== 중개수수료 계산기 ===== -->
         <div class="calculator" id="calc-4">
+            <div class="calc-grid">
+            <div class="calc-card">
             <h2>중개수수료 계산기</h2>
             <p>부동산 거래 유형별 중개보수 상한요율을 계산합니다</p>
 
@@ -872,7 +804,7 @@
                 <button class="btn-primary" onclick="calculateBrokerage()">계산하기</button>
                 <button class="btn-secondary" onclick="resetBrokerage()">초기화</button>
             </div>
-
+            </div>
             <div class="result" id="brokerageResult">
                 <div class="result-item">
                     <span class="result-label">환산 거래금액</span>
@@ -890,44 +822,45 @@
                     <span class="result-label">부가세 (VAT 10%)</span>
                     <span class="result-value" id="brokerageVat">0원</span>
                 </div>
-                <div class="result-item" style="background:#f0f4ff;">
-                    <span class="result-label" style="color:#333; font-weight:700;">부가세 포함 합계</span>
+                <div class="result-item sum-row">
+                    <span class="result-label">부가세 포함 합계</span>
                     <span class="result-value" id="brokerageFeeTotal">0원</span>
                 </div>
                 <div class="result-explanation" id="brokerageExplanation"></div>
-                <div class="notice">
-                    <strong>💡 중개수수료 계산 방법</strong>
-                    <p style="margin:8px 0 5px 0;">
+                <details class="notice"><summary>중개수수료 계산 방법</summary><div class="notice-body">
+                    <p>
                         <strong>매매:</strong> 거래금액 × 요율<br>
                         <strong>임대차:</strong> (보증금 + 월세 × 100) × 요율<br>
-                        <small style="color:#666;">※ 월세는 100배 환산 후 보증금에 합산</small>
+                        <small>※ 월세는 100배 환산 후 보증금에 합산</small>
                     </p>
-                    <p style="margin:8px 0 5px 0;">
+                    <p>
                         <strong>부가세(VAT):</strong> 개업공인중개사는 부가가치세법에 따라 중개보수에 10% VAT를 별도 수령할 수 있습니다. 실제 지불 금액 = 중개보수 + VAT
                     </p>
-                    <p style="margin:10px 0 0 0; padding-top:10px; border-top:1px solid #ddd;">
+                    <p class="sep">
                         <strong>주택/오피스텔 거래금액별 상한요율:</strong><br>
                         • 5천만원 미만: 0.6% &nbsp;• 5천만~2억 미만: 0.5%<br>
                         • 2억~6억 미만: 0.4% &nbsp;• 6억~9억 미만: 0.5%<br>
                         • 9억~12억 미만: 0.6% &nbsp;• 12억~15억 미만: 0.7%<br>
                         • 15억 이상: 0.9%
                     </p>
-                    <p style="margin:10px 0 0 0; padding-top:10px; border-top:1px solid #ddd;">
+                    <p class="sep">
                         <strong>상가·점포/토지:</strong> 거래금액의 0.9% 한도 내 협의<br>
                         ※ 상한요율은 쌍방 합산 기준입니다.
                     </p>
-                </div>
+                </div></details>
             </div>
-        </div>
-
-        <!-- ===== 적정 월세 계산기 ===== -->
+            <div class="calc-ph"><small>RESULT</small><b>값을 입력하고<br>계산하기를 누르세요</b><span>계산 결과와 쉬운 해설이 이 자리에 표시됩니다.</span></div>
+            </div>
+        </div><!-- ===== 적정 월세 계산기 ===== -->
         <div class="calculator" id="calc-5">
+            <div class="calc-grid">
+            <div class="calc-card">
             <h2>적정 월세</h2>
             <p>매매가, 보증금, 수익률 기반 적정 월세를 계산합니다.</p>
 
-            <div style="background:#e3f2fd; padding:15px; border-radius:8px; margin-bottom:25px;">
-                <strong style="color:#1976d2;">📌 계산 공식</strong>
-                <p style="color:#1565c0; margin-top:8px; margin-bottom:0;">적정 월세 = 목표수익률 × (매매가 - 보증금) ÷ 12</p>
+            <div class="formula-box">
+                <strong>📌 계산 공식</strong>
+                <p>적정 월세 = 목표수익률 × (매매가 - 보증금) ÷ 12</p>
             </div>
 
             <div class="input-group">
@@ -961,7 +894,7 @@
                 <button class="btn-primary" onclick="calculateProperRent()">계산하기</button>
                 <button class="btn-secondary" onclick="resetProperRent()">초기화</button>
             </div>
-
+            </div>
             <div class="result" id="properRentResult">
                 <div class="result-item">
                     <span class="result-label">매매가</span>
@@ -981,16 +914,18 @@
                 </div>
                 <div class="result-explanation" id="properRentExplanation"></div>
             </div>
-        </div>
-
-        <!-- ===== 적정 매매가 계산기 ===== -->
+            <div class="calc-ph"><small>RESULT</small><b>값을 입력하고<br>계산하기를 누르세요</b><span>계산 결과와 쉬운 해설이 이 자리에 표시됩니다.</span></div>
+            </div>
+        </div><!-- ===== 적정 매매가 계산기 ===== -->
         <div class="calculator" id="calc-6">
+            <div class="calc-grid">
+            <div class="calc-card">
             <h2>적정 매매가</h2>
             <p>임대보증금, 월세, 수익률 기반 적정 매매가를 계산합니다.</p>
 
-            <div style="background:#e3f2fd; padding:15px; border-radius:8px; margin-bottom:25px;">
-                <strong style="color:#1976d2;">📌 계산 공식</strong>
-                <p style="color:#1565c0; margin-top:8px; margin-bottom:0;">적정 매매가 = (연수익 ÷ 수익률) + 보증금</p>
+            <div class="formula-box">
+                <strong>📌 계산 공식</strong>
+                <p>적정 매매가 = (연수익 ÷ 수익률) + 보증금</p>
             </div>
 
             <div class="input-group">
@@ -1024,7 +959,7 @@
                 <button class="btn-primary" onclick="calculateProperPrice()">계산하기</button>
                 <button class="btn-secondary" onclick="resetProperPrice()">초기화</button>
             </div>
-
+            </div>
             <div class="result" id="properPriceResult">
                 <div class="result-item">
                     <span class="result-label">월세</span>
@@ -1044,10 +979,12 @@
                 </div>
                 <div class="result-explanation" id="properPriceExplanation"></div>
             </div>
-        </div>
-
-        <!-- ===== 평당가 계산기 ===== -->
+            <div class="calc-ph"><small>RESULT</small><b>값을 입력하고<br>계산하기를 누르세요</b><span>계산 결과와 쉬운 해설이 이 자리에 표시됩니다.</span></div>
+            </div>
+        </div><!-- ===== 평당가 계산기 ===== -->
         <div class="calculator" id="calc-7">
+            <div class="calc-grid">
+            <div class="calc-card">
             <h2>평당가 계산</h2>
             <p>전용/계약 및 ㎡/평 기준으로 단순/환산 평당가를 계산하고, 목표 평당가 기준 월세 역산도 지원합니다.</p>
 
@@ -1082,7 +1019,7 @@
             <div class="input-group">
                 <label id="ppAreaLabel">면적 (㎡)</label>
                 <input type="text" inputmode="decimal" id="ppArea" placeholder="면적을 입력하세요" oninput="updatePerPyeongCalc()">
-                <div class="amount-preview" id="ppAreaPreview" style="color:#5c6bc0; font-weight:600;"></div>
+                <div class="amount-preview" id="ppAreaPreview"></div>
             </div>
 
             <!-- 모드 A: 금액 → 평당가 -->
@@ -1119,9 +1056,8 @@
                 <input type="text" inputmode="decimal" id="ppConvRate" value="5.0" oninput="updatePerPyeongCalc()">
                 <small>보증금 → 월세 환산 기준율</small>
             </div>
-            <div class="input-group" style="display:flex; align-items:center; gap:10px;">
-                <input type="checkbox" id="ppVat" onchange="updatePerPyeongCalc()" style="width:18px; height:18px; cursor:pointer;">
-                <label for="ppVat" style="margin:0; cursor:pointer; font-weight:600;">임대료 부가세 별도 (VAT 10%)</label>
+            <div class="input-group">
+                <label class="chk" for="ppVat"><input type="checkbox" id="ppVat" onchange="updatePerPyeongCalc()"> 임대료 부가세 별도 (VAT 10%)</label>
             </div>
 
             <div class="button-group">
@@ -1130,10 +1066,11 @@
             </div>
 
             <!-- 결과 -->
+            </div>
             <div class="result" id="ppResult">
                 <!-- 뱃지 -->
-                <div style="text-align:center; margin-bottom:15px;">
-                    <span id="ppBadge" style="display:inline-block; background:linear-gradient(135deg,#667eea,#764ba2); color:white; padding:8px 24px; border-radius:20px; font-size:1.05em; font-weight:700;"></span>
+                <div class="r-badge-wrap">
+                    <span id="ppBadge" class="r-badge"></span>
                 </div>
 
                 <!-- 모드A 결과 -->
@@ -1198,14 +1135,29 @@
 
                 <div class="result-explanation" id="ppExplanation"></div>
             </div>
+            <div class="calc-ph"><small>RESULT</small><b>값을 입력하고<br>계산하기를 누르세요</b><span>계산 결과와 쉬운 해설이 이 자리에 표시됩니다.</span></div>
+            </div>
         </div>
+    <div class="calc-cta">
+        <div><small>HITOP CONSULTING</small><b>계산 결과가 실제 거래와 맞는지 궁금하신가요?</b><span>하이탑부동산이 조건을 확인해 정확히 안내해 드립니다.</span></div>
+        <div class="calc-cta-btns"><a href="tel:031-949-8969" class="cb-tel">📞 031-949-8969</a><a href="https://hitoprealty.com/write-consult.html?type=sell" class="cb-req">계산 결과로 상담받기 →</a></div>
     </div>
+    <p class="calc-disclaimer">본 계산기는 참고용이며 실제 세액·보수·임대료는 개별 조건(과세유형, 감면, 계약 내용 등)에 따라 달라질 수 있습니다.</p>
+</div></section>
 
-    <footer>
-       <p><strong>하이탑부동산</strong> · <a href="tel:031-949-8969">031-949-8969</a> · 
-    <a href="https://www.youtube.com/@hitop_ai" target="_blank">▶ 유튜브 채널 바로가기</a></p>
-    </footer>
-</div>
+<footer class="site-ft"><div class="container">
+    <div class="ft-name">하이탑부동산공인중개사사무소</div>
+    <div>대표: 주현희 · 주소: 경기도 파주시 책향기로 830, 1층 · 전화: <a href="tel:031-949-8969">031-949-8969</a> · 팩스: 031-944-1108</div>
+    <div>사업자등록번호: 305-48-62183 · 중개사무소 등록번호: 41480-2016-00026 · 이메일: newpajucity@naver.com</div>
+    <div class="ft-links">
+        <a href="tel:031-949-8969">전화상담</a>
+        <a href="https://blog.naver.com/newpajucity" target="_blank" rel="noopener">블로그</a>
+        <a href="https://open.kakao.com/o/snAYglwi" target="_blank" rel="noopener">카카오 상담</a>
+        <a href="https://hitoprealty.com/write-consult.html?type=sell">상담의뢰</a>
+        <a href="https://www.youtube.com/@hitop_ai" target="_blank" rel="noopener">▶ 유튜브</a>
+    </div>
+    <div class="ft-copy">Copyright © 2026 하이탑부동산. All rights reserved.</div>
+</div></footer>
 
 <script>
     // ========== 공통 유틸 ==========
@@ -2003,6 +1955,28 @@
         document.getElementById('properPriceResult').classList.remove('show');
         document.querySelectorAll('#calc-6 .amount-preview').forEach(el => el.classList.remove('show'));
     }
+</script>
+
+<script>
+// 화면 UI 보조: 좁은 화면에서 결과 카드가 새로 열리면 그 위치로 부드럽게 이동 (평당가는 입력 중 실시간 갱신이라 제외)
+(function () {
+    var shown = new WeakMap();
+    var mo = new MutationObserver(function (list) {
+        list.forEach(function (m) {
+            var el = m.target;
+            var on = el.classList.contains('show');
+            var was = shown.get(el) || false;
+            shown.set(el, on);
+            if (on && !was && el.id !== 'ppResult' && window.matchMedia('(max-width: 900px)').matches) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+    document.querySelectorAll('.result').forEach(function (el) {
+        shown.set(el, el.classList.contains('show'));
+        mo.observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
+})();
 </script>
 </body>
 </html>
