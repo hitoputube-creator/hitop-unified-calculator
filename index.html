@@ -492,7 +492,7 @@ td:first-child{color:#aab8d8;font-weight:500}
             <div class="input-group">
                 <label for="baseRate">한국은행 기준금리 (%)</label>
                 <input type="text" inputmode="decimal" id="baseRate" value="3.25">
-                <small>현재 기준금리 입력 (2026.11.26 기준 3.25%)</small>
+                <small id="baseRateHint">현재 기준금리 입력 (2026.11.26 기준 3.25%)</small>
             </div>
 
             <div class="button-group">
@@ -574,7 +574,7 @@ td:first-child{color:#aab8d8;font-weight:500}
             <div class="input-group">
                 <label for="conversionRate2">전월세 전환율 (%)</label>
                 <input type="text" inputmode="decimal" id="conversionRate2" value="5.25">
-                <small>법정 전월세 전환율: 기준금리 + 2% (현재 약 5.25%)</small>
+                <small id="convRateHint">법정 전월세 전환율: 기준금리 + 2% (현재 약 5.25%)</small>
             </div>
 
             <div class="button-group">
@@ -1330,7 +1330,7 @@ td:first-child{color:#aab8d8;font-weight:500}
         ['currentDeposit','currentRent','newDeposit'].forEach(id => document.getElementById(id).value = '');
         document.getElementById('increaseRate').value = '5';
         document.getElementById('monthlyConvRate').value = '2';
-        document.getElementById('baseRate').value = '3.25';
+        document.getElementById('baseRate').value = String(window.HT_RATE || 3.25);
         document.getElementById('rentResult').classList.remove('show');
         document.querySelectorAll('#calc-1 .amount-preview').forEach(el => el.classList.remove('show'));
     }
@@ -1578,7 +1578,7 @@ td:first-child{color:#aab8d8;font-weight:500}
 
     function resetConversion() {
         ['jeonDeposit','newWolDeposit','wolDeposit','wolRent'].forEach(id => document.getElementById(id).value = '');
-        document.getElementById('conversionRate2').value = '5.25';
+        document.getElementById('conversionRate2').value = String(window.HT_CONV || 5.25);
         document.getElementById('conversionResult').classList.remove('show');
         document.querySelectorAll('#calc-2 .amount-preview').forEach(el => el.classList.remove('show'));
     }
@@ -1976,6 +1976,32 @@ td:first-child{color:#aab8d8;font-weight:500}
         shown.set(el, el.classList.contains('show'));
         mo.observe(el, { attributes: true, attributeFilter: ['class'] });
     });
+})();
+</script>
+<script>
+/* 기준금리 자동 반영 — 하이탑 업무센터 계산기(hitoprealty.com/calculator.html)와 같은 금리 조회 API 사용.
+   불러오지 못하면 마지막 확인값(3.25%, 2026.11.26)으로 계산합니다. */
+(function () {
+    const API = 'https://xaxbkdnrzsghsabkdvzj.supabase.co/functions/v1/base-rate';
+    const r2 = n => Math.round(n * 100) / 100;
+    window.HT_RATE = 3.25; window.HT_CONV = 5.25;
+    const touched = {};
+    ['baseRate', 'conversionRate2'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', e => { if (e.isTrusted) touched[id] = true; });
+    });
+    function apply(rate, changedOn) {
+        window.HT_RATE = r2(rate);
+        window.HT_CONV = r2(Math.min(10, rate + 2));   // 주택임대차보호법 시행령: min(10%, 기준금리+2%p)
+        const d = changedOn ? String(changedOn).replace(/-/g, '.') : '';
+        const base = document.getElementById('baseRate'), conv = document.getElementById('conversionRate2');
+        if (base && !touched.baseRate) { base.value = String(window.HT_RATE); base.dispatchEvent(new Event('input')); }
+        if (conv && !touched.conversionRate2) { conv.value = String(window.HT_CONV); conv.dispatchEvent(new Event('input')); }
+        const bh = document.getElementById('baseRateHint'), ch = document.getElementById('convRateHint');
+        if (bh) bh.textContent = '한국은행 기준금리 ' + window.HT_RATE + '%' + (d ? ' (' + d + ' 변경)' : '') + ' 자동 반영';
+        if (ch) ch.textContent = '법정 전월세 전환율: 기준금리 + 2% (현재 ' + window.HT_CONV + '%)';
+    }
+    fetch(API).then(r => r.json()).then(j => { if (isFinite(j.rate)) apply(Number(j.rate), j.changed_on); }).catch(() => {});
 })();
 </script>
 </body>
