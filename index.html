@@ -460,6 +460,14 @@ td:first-child{color:#aab8d8;font-weight:500}
             <p>임대차 갱신 시 인상률(기본 5%)을 적용한 변경 후 임대료를 계산합니다</p>
 
             <div class="input-group">
+                <label>임대차 유형</label>
+                <div class="btn-select-group" id="rentTypeGroup">
+                    <button class="sel-btn active" onclick="setRentType('house', this)">주택</button>
+                    <button class="sel-btn" onclick="setRentType('shop', this)">상가</button>
+                </div>
+            </div>
+
+            <div class="input-group">
                 <label for="currentDeposit">현재 보증금 (원)</label>
                 <input type="text" inputmode="numeric" id="currentDeposit" placeholder="현재 계약 중인 보증금" oninput="fmtInput(this); showPreview(this, 'currentDeposit-preview')">
                 <div class="amount-preview" id="currentDeposit-preview"></div>
@@ -537,6 +545,14 @@ td:first-child{color:#aab8d8;font-weight:500}
             <div class="calc-card">
             <h2>전월세 전환 계산기</h2>
             <p>전세→월세 또는 월세→전세 전환 시 적정 금액을 계산합니다</p>
+
+            <div class="input-group">
+                <label>임대차 유형</label>
+                <div class="btn-select-group" id="convTypeGroup">
+                    <button class="sel-btn active" onclick="setConvType('house', this)">주택</button>
+                    <button class="sel-btn" onclick="setConvType('shop', this)">상가</button>
+                </div>
+            </div>
 
             <div class="conversion-direction">
                 <button class="direction-btn active" id="btnJeonToWol" onclick="setDirection('jeonToWol')">🏠 전세 → 월세</button>
@@ -1293,7 +1309,11 @@ td:first-child{color:#aab8d8;font-weight:500}
         if (curDep === 0 && curRent === 0) { alert('현재 보증금 또는 월세를 입력해주세요.'); return; }
 
         // 렌트홈 공식: 환산전환율 = 월차임전환율 + 기준금리
-        const convRate = monthlyConvRate + baseRate; // 예: 2 + 3.25 = 5.25%
+        // 주택: min(10%, 월차임전환율 + 기준금리) / 상가: min(12%, 기준금리 × 4.5) — 하이탑 업무센터 계산기와 동일
+        const isShop = window.HT_RENT_TYPE === 'shop';
+        const convRate = isShop
+            ? Math.round(Math.min(12, baseRate * 4.5) * 100) / 100
+            : Math.round(Math.min(10, monthlyConvRate + baseRate) * 100) / 100; // 예: 2 + 3.25 = 5.25%
 
         // 변경 후 보증금: 입력값 없으면 현재 보증금 그대로
         const newDep = newDepInput > 0 ? newDepInput : curDep;
@@ -1318,7 +1338,9 @@ td:first-child{color:#aab8d8;font-weight:500}
         document.getElementById('afterAnnualRent').textContent = (newRent * 12).toLocaleString();
 
         const depDiff = newDep - curDep;
-        let exp = `월차임전환시산정률 ${monthlyConvRate}% + 기준금리 ${baseRate}% = 적용 전환율 <strong>${convRate}%</strong><br>`;
+        let exp = isShop
+            ? `상가건물임대차보호법 시행령: 기준금리 ${baseRate}% × 4.5 와 12% 중 낮은 값 = 적용 전환율 <strong>${convRate}%</strong><br>`
+            : `월차임전환시산정률 ${monthlyConvRate}% + 기준금리 ${baseRate}% = 적용 전환율 <strong>${convRate}%</strong> (최대 10%)<br>`;
         exp += `현재 환산보증금: ${koreanAmount(Math.round(curEquivDep))} → ${increaseRate}% 인상 후 최대: <strong>${koreanAmount(Math.round(maxEquivDep))}</strong><br>`;
         exp += `변경 보증금 ${koreanAmount(newDep)} 차감 후 월세: <strong>${newRent.toLocaleString()}원</strong> (연 ${koreanAmount(newRent * 12)})`;
 
@@ -1332,6 +1354,7 @@ td:first-child{color:#aab8d8;font-weight:500}
         document.getElementById('monthlyConvRate').value = '2';
         document.getElementById('baseRate').value = String(window.HT_RATE || 3.25);
         document.getElementById('rentResult').classList.remove('show');
+        if (window.setRentType) setRentType('house', document.querySelector('#rentTypeGroup .sel-btn'));
         document.querySelectorAll('#calc-1 .amount-preview').forEach(el => el.classList.remove('show'));
     }
 
@@ -1580,6 +1603,7 @@ td:first-child{color:#aab8d8;font-weight:500}
         ['jeonDeposit','newWolDeposit','wolDeposit','wolRent'].forEach(id => document.getElementById(id).value = '');
         document.getElementById('conversionRate2').value = String(window.HT_CONV || 5.25);
         document.getElementById('conversionResult').classList.remove('show');
+        if (window.setConvType) setConvType('house', document.querySelector('#convTypeGroup .sel-btn'));
         document.querySelectorAll('#calc-2 .amount-preview').forEach(el => el.classList.remove('show'));
     }
 
@@ -1984,22 +2008,41 @@ td:first-child{color:#aab8d8;font-weight:500}
 (function () {
     const API = 'https://xaxbkdnrzsghsabkdvzj.supabase.co/functions/v1/base-rate';
     const r2 = n => Math.round(n * 100) / 100;
-    window.HT_RATE = 3.25; window.HT_CONV = 5.25;
+    window.HT_RATE = 3.25; window.HT_CONV = 5.25; window.HT_SHOP_CONV = 12;
+    window.HT_RENT_TYPE = 'house'; window.HT_CONV_TYPE = 'house';
     const touched = {};
     ['baseRate', 'conversionRate2'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.addEventListener('input', e => { if (e.isTrusted) touched[id] = true; });
     });
+    function convHint() {
+        return window.HT_CONV_TYPE === 'shop'
+            ? '상가 법정 전환율 상한: 기준금리 × 4.5 와 12% 중 낮은 값 (현재 ' + window.HT_SHOP_CONV + '%)'
+            : '법정 전월세 전환율: 기준금리 + 2% (현재 ' + window.HT_CONV + '%, 최대 10%)';
+    }
+    window.setRentType = function (v, btn) {
+        window.HT_RENT_TYPE = v; setActivBtn('rentTypeGroup', btn);
+        const g = document.getElementById('monthlyConvRate').closest('.input-group');
+        if (g) g.style.display = v === 'shop' ? 'none' : '';
+    };
+    window.setConvType = function (v, btn) {
+        window.HT_CONV_TYPE = v; setActivBtn('convTypeGroup', btn);
+        const el = document.getElementById('conversionRate2');
+        el.value = String(v === 'shop' ? window.HT_SHOP_CONV : window.HT_CONV);
+        el.dispatchEvent(new Event('input'));
+        const ch = document.getElementById('convRateHint'); if (ch) ch.textContent = convHint();
+    };
     function apply(rate, changedOn) {
         window.HT_RATE = r2(rate);
         window.HT_CONV = r2(Math.min(10, rate + 2));   // 주택임대차보호법 시행령: min(10%, 기준금리+2%p)
+        window.HT_SHOP_CONV = r2(Math.min(12, rate * 4.5)); // 상가건물임대차보호법 시행령: min(12%, 기준금리×4.5)
         const d = changedOn ? String(changedOn).replace(/-/g, '.') : '';
         const base = document.getElementById('baseRate'), conv = document.getElementById('conversionRate2');
         if (base && !touched.baseRate) { base.value = String(window.HT_RATE); base.dispatchEvent(new Event('input')); }
-        if (conv && !touched.conversionRate2) { conv.value = String(window.HT_CONV); conv.dispatchEvent(new Event('input')); }
+        if (conv && !touched.conversionRate2) { conv.value = String(window.HT_CONV_TYPE === 'shop' ? window.HT_SHOP_CONV : window.HT_CONV); conv.dispatchEvent(new Event('input')); }
         const bh = document.getElementById('baseRateHint'), ch = document.getElementById('convRateHint');
         if (bh) bh.textContent = '한국은행 기준금리 ' + window.HT_RATE + '%' + (d ? ' (' + d + ' 변경)' : '') + ' 자동 반영';
-        if (ch) ch.textContent = '법정 전월세 전환율: 기준금리 + 2% (현재 ' + window.HT_CONV + '%)';
+        if (ch) ch.textContent = convHint();
     }
     fetch(API).then(r => r.json()).then(j => { if (isFinite(j.rate)) apply(Number(j.rate), j.changed_on); }).catch(() => {});
 })();
