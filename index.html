@@ -491,8 +491,8 @@ td:first-child{color:#aab8d8;font-weight:500}
 
             <div class="input-group">
                 <label for="baseRate">한국은행 기준금리 (%)</label>
-                <input type="text" inputmode="decimal" id="baseRate" value="2.5">
-                <small>현재 기준금리 입력 (2025년 기준 약 2.5%)</small>
+                <input type="text" inputmode="decimal" id="baseRate" value="3.25">
+                <small>현재 기준금리 입력 (2026.11.26 기준 3.25%)</small>
             </div>
 
             <div class="button-group">
@@ -573,8 +573,8 @@ td:first-child{color:#aab8d8;font-weight:500}
 
             <div class="input-group">
                 <label for="conversionRate2">전월세 전환율 (%)</label>
-                <input type="text" inputmode="decimal" id="conversionRate2" value="5.0">
-                <small>법정 전월세 전환율: 기준금리 + 2% (현재 약 5.0%)</small>
+                <input type="text" inputmode="decimal" id="conversionRate2" value="5.25">
+                <small>법정 전월세 전환율: 기준금리 + 2% (현재 약 5.25%)</small>
             </div>
 
             <div class="button-group">
@@ -1288,12 +1288,12 @@ td:first-child{color:#aab8d8;font-weight:500}
         const newDepInput = getVal('newDeposit');
         const increaseRate = getVal('increaseRate');
         const monthlyConvRate = getVal('monthlyConvRate'); // 월차임전환율 (예: 2%)
-        const baseRate = getVal('baseRate');               // 기준금리 (예: 2.5%)
+        const baseRate = getVal('baseRate');               // 기준금리 (예: 3.25%)
 
         if (curDep === 0 && curRent === 0) { alert('현재 보증금 또는 월세를 입력해주세요.'); return; }
 
         // 렌트홈 공식: 환산전환율 = 월차임전환율 + 기준금리
-        const convRate = monthlyConvRate + baseRate; // 예: 2 + 2.5 = 4.5%
+        const convRate = monthlyConvRate + baseRate; // 예: 2 + 3.25 = 5.25%
 
         // 변경 후 보증금: 입력값 없으면 현재 보증금 그대로
         const newDep = newDepInput > 0 ? newDepInput : curDep;
@@ -1330,7 +1330,7 @@ td:first-child{color:#aab8d8;font-weight:500}
         ['currentDeposit','currentRent','newDeposit'].forEach(id => document.getElementById(id).value = '');
         document.getElementById('increaseRate').value = '5';
         document.getElementById('monthlyConvRate').value = '2';
-        document.getElementById('baseRate').value = '2.5';
+        document.getElementById('baseRate').value = '3.25';
         document.getElementById('rentResult').classList.remove('show');
         document.querySelectorAll('#calc-1 .amount-preview').forEach(el => el.classList.remove('show'));
     }
@@ -1578,7 +1578,7 @@ td:first-child{color:#aab8d8;font-weight:500}
 
     function resetConversion() {
         ['jeonDeposit','newWolDeposit','wolDeposit','wolRent'].forEach(id => document.getElementById(id).value = '');
-        document.getElementById('conversionRate2').value = '5.0';
+        document.getElementById('conversionRate2').value = '5.25';
         document.getElementById('conversionResult').classList.remove('show');
         document.querySelectorAll('#calc-2 .amount-preview').forEach(el => el.classList.remove('show'));
     }
